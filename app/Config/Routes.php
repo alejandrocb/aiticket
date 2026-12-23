@@ -72,6 +72,7 @@ $routes->group('', ['filter' => 'auth'], function($routes) {
     
     // Informes
     $routes->get('reportes', 'Reportes::index');
+    $routes->get('reportes/dosier', 'Reportes::dosier');
 
     // Ruta de Perfil
     $routes->get('profile', 'Profile::index');

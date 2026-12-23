@@ -29,4 +29,37 @@ class TicketMovimientoModel extends Model
                     ->orderBy('ticket_movimientos.fecha_movimiento', 'DESC')
                     ->findAll();
     }
+
+    /**
+     * Historial de varias incidencias de una sola vez, agrupado por incidencia
+     * y en orden cronológico.
+     *
+     * El dosier lista decenas de incidencias con su historial entero: llamar a
+     * `getMovimientosWithDetails` por cada una sería una consulta por
+     * incidencia. Aquí se piden todas juntas y se reparten en memoria.
+     *
+     * El orden es del más antiguo al más reciente, al revés que en la pantalla
+     * de detalle: en un documento el relato se lee en el orden en que ocurrió.
+     */
+    public function deIncidencias(array $ticketIds): array
+    {
+        if (empty($ticketIds)) {
+            return [];
+        }
+
+        $filas = $this->select('ticket_movimientos.*, usuarios.nombre as usuario_nombre')
+                      ->join('usuarios', 'usuarios.id = ticket_movimientos.usuario_id', 'left')
+                      ->whereIn('ticket_movimientos.ticket_id', $ticketIds)
+                      ->orderBy('ticket_movimientos.fecha_movimiento', 'ASC')
+                      ->orderBy('ticket_movimientos.id', 'ASC')
+                      ->findAll();
+
+        $porIncidencia = [];
+
+        foreach ($filas as $fila) {
+            $porIncidencia[(int) $fila['ticket_id']][] = $fila;
+        }
+
+        return $porIncidencia;
+    }
 }

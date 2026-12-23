@@ -493,6 +493,81 @@ class TicketModel extends Model
         return ['agrupacion' => $porHoras ? 'hora' : 'dia', 'filas' => $filas];
     }
 
+    /**
+     * Todas las incidencias del periodo con sus datos legibles y sus tiempos
+     * ya calculados, para el dosier del dispositivo.
+     *
+     * Es la consulta más pesada del informe, pero es una sola: trae de golpe
+     * grupo, tipología, estado, prioridad, responsable y quien la registró,
+     * más tres cifras por incidencia que de otro modo obligarían a consultar
+     * los movimientos una por una.
+     *
+     * Criterio de cierre, el mismo que `resumenGeneral` y que el listado de
+     * cerradas: no hay columna con la fecha de cierre, así que se toma la del
+     * último movimiento. Si una incidencia se cierra y después recibe un
+     * comentario, su tiempo de resolución sale algo inflado.
+     *
+     * La "primera actuación" es el primer movimiento no automático: los
+     * automáticos los escribe el propio sistema al crear o actualizar, y
+     * contarlos daría siempre un tiempo de respuesta de cero.
+     */
+    public function dosierDeIncidencias(?string $desde = null, ?string $hasta = null): array
+    {
+        if (! $builder = $this->baseInforme($desde, $hasta)) {
+            return [];
+        }
+
+        $filas = $builder->select(
+            't.*,
+             c.id AS cliente_id, c.nombre AS grupo,
+             tt.nombre AS tipologia,
+             e.nombre AS estado_nombre,
+             p.nombre AS prioridad_nombre,
+             resp.nombre AS responsable_nombre,
+             cre.nombre AS creador_nombre,
+             (SELECT COUNT(*) FROM ticket_movimientos m
+               WHERE m.ticket_id = t.id) AS movimientos_total,
+             (SELECT MAX(m.fecha_movimiento) FROM ticket_movimientos m
+               WHERE m.ticket_id = t.id) AS fecha_ultimo_movimiento,
+             (SELECT MIN(m.fecha_movimiento) FROM ticket_movimientos m
+               WHERE m.ticket_id = t.id AND (m.auto IS NULL OR m.auto != 1)) AS fecha_primera_actuacion',
+            false
+        )->join('clientes c', 'c.id = t.cliente_id', 'left')
+         ->join('tipos_ticket tt', 'tt.id = t.tipo_ticket_id', 'left')
+         ->join('estados_ticket e', 'e.id = t.estado_ticket_id', 'left')
+         ->join('prioridades_ticket p', 'p.id = t.prioridad_ticket_id', 'left')
+         ->join('usuarios resp', 'resp.id = t.responsable_id', 'left')
+         ->join('usuarios cre', 'cre.id = t.usuario_id', 'left')
+         ->orderBy('t.fecha_creacion', 'ASC')
+         ->orderBy('t.id', 'ASC')
+         ->get()->getResultArray();
+
+        foreach ($filas as &$fila) {
+            $fila['cerrada']      = (int) $fila['estado_ticket_id'] === self::ESTADO_CERRADO;
+            $fila['fecha_cierre'] = $fila['cerrada'] ? $fila['fecha_ultimo_movimiento'] : null;
+
+            $fila['minutos_resolucion']        = $this->minutosEntre($fila['fecha_creacion'], $fila['fecha_cierre']);
+            $fila['minutos_primera_actuacion'] = $this->minutosEntre($fila['fecha_creacion'], $fila['fecha_primera_actuacion']);
+        }
+        unset($fila);
+
+        return $filas;
+    }
+
+    /** Minutos entre dos marcas de tiempo, o null si falta alguna. */
+    private function minutosEntre(?string $inicio, ?string $fin): ?int
+    {
+        if (! $inicio || ! $fin) {
+            return null;
+        }
+
+        $minutos = (int) round((strtotime($fin) - strtotime($inicio)) / 60);
+
+        // Un valor negativo solo puede salir de datos incoherentes; antes que
+        // enseñar un tiempo imposible, se deja sin dato.
+        return $minutos >= 0 ? $minutos : null;
+    }
+
     public function getTicketsCount($status = 'abiertos')
     {
         $escenariosActivos = $this->getEscenariosActivos();
