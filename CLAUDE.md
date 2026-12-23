@@ -19,7 +19,7 @@ vendor/bin/phpunit tests/unit/HealthTest.php                     # un fichero
 vendor/bin/phpunit --filter testBaseUrlHasBeenSet                # un test
 ```
 
-**En esta máquina no hay PHP ni Composer en el PATH** (sí Node/npm). Cualquier comando `php`/`composer` fallará hasta que se instale Laragon o XAMPP — ver [SETUP_GUIDE.md](SETUP_GUIDE.md). No asumas que puedes ejecutar la app o los tests para verificar un cambio.
+**En el servidor de producción no hay PHP, Composer ni Node/npm en el PATH del host.** PHP y Composer se ejecutan dentro del contenedor, por ejemplo `docker compose exec php-dolores2026 php spark routes`. PHPUnit no está instalado ahí (se despliega con `--no-dev`) y Tailwind no se puede compilar. Para desarrollar en local, ver [SETUP_GUIDE.md](SETUP_GUIDE.md).
 
 ## Arquitectura
 
@@ -51,7 +51,7 @@ El layout incluye además: script anti-flash de tema oscuro (clase `.dark` en `<
 
 ### Tailwind v4 (configuración en CSS, no en JS)
 
-No existe `tailwind.config.js`. Todo se define en [public/css/src/tailwind-input.css](public/css/src/tailwind-input.css): `@theme` con los colores corporativos (`primary #137fec`, `background-light/dark`, `surface-light/dark`, `text-secondary`), `@variant dark` para activar dark mode por clase, y utilidades propias como `.form-input`. Los `@source` apuntan a `app/Views/**/*.php` y `public/js/**/*.js` — las clases que uses fuera de esas rutas no se generarán. El CSS compilado (`public/css/tailwind.css`) sí está versionado: regenéralo con `npm run build` antes de commitear cambios de estilo.
+No existe `tailwind.config.js`. Todo se define en [public/css/src/tailwind-input.css](public/css/src/tailwind-input.css): `@theme` con los colores corporativos (`primary #137fec`, `background-light/dark`, `surface-light/dark`, `text-secondary`), `@variant dark` para activar dark mode por clase, y utilidades propias como `.form-input`. Los `@source` apuntan a `app/Views/**/*.php` y `public/js/**/*.js` — las clases que uses fuera de esas rutas no se generarán. El CSS compilado (`public/css/tailwind.css`) sí está versionado: regenéralo con `npm run build` antes de commitear cambios de estilo. **En el servidor de producción no hay Node y eso no se puede hacer**, así que una vista nueva solo puede usar clases que ya estén en el fichero compilado; lo que falte hay que escribirlo como CSS a mano en la propia vista, como hace `reportes/dosier.php`.
 
 ### Notificaciones y Web Push
 
