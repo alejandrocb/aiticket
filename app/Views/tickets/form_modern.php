@@ -13,6 +13,22 @@
         <?php endif; ?>
     </div>
     
+    <?php
+    // Tras un error se recupera lo que se había escrito; si no, lo guardado.
+    $valor = static fn (string $campo) => old($campo, $ticket[$campo] ?? '', false);
+
+    $planificado = static function (string $parte, string $extremo) use (&$ticket) {
+        $guardada = $ticket['fecha_' . $extremo] ?? null;
+        $porDefecto = $guardada ? date($parte === 'fecha' ? 'Y-m-d' : 'H:i', strtotime($guardada)) : '';
+
+        return old("{$parte}_{$extremo}", $porDefecto, false);
+    };
+    ?>
+
+    <?php if (is_string(session('errors'))): ?>
+        <p role="alert" class="rounded-lg border border-red-200 dark:border-red-800 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300 text-sm font-medium p-4"><?= esc(session('errors')) ?></p>
+    <?php endif; ?>
+
     <form action="<?= isset($ticket) ? base_url('tickets/actualizar/' . $ticket['id']) : base_url('tickets/insertar') ?>" method="POST" enctype="multipart/form-data">
         <div class="flex flex-col gap-4">
             <div class="flex flex-col gap-2">
@@ -21,7 +37,7 @@
                     <select class="w-full appearance-none rounded-lg border border-gray-300 dark:border-[#3b4754] bg-white dark:bg-[#1c2127] text-[#111418] dark:text-white h-14 px-4 pr-10 text-base font-normal focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-colors" name="cliente_id" required>
                         <option disabled="" selected="" value="">Seleccionar <?= etiqueta('cliente') ?></option>
                         <?php foreach ($clientes as $cliente): ?>
-                            <option value="<?= $cliente['id'] ?>" data-responsable="<?= esc($cliente['responsable_defecto_id'] ?? '') ?>" <?= (isset($ticket) && $ticket['cliente_id'] == $cliente['id']) ? 'selected' : '' ?>><?= $cliente['nombre'] ?></option>
+                            <option value="<?= $cliente['id'] ?>" data-responsable="<?= esc($cliente['responsable_defecto_id'] ?? '') ?>" <?= ($valor('cliente_id') == $cliente['id']) ? 'selected' : '' ?>><?= $cliente['nombre'] ?></option>
                         <?php endforeach; ?>
                     </select>
                     <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-[#9dabb9]">
@@ -37,7 +53,7 @@
                         <option value="">Asignar a...</option>
                         <?php foreach ($usuarios as $usuario): ?>
                              <?php if ($usuario['tipo_usuario_id'] != 3): // Todos menos los usuarios de tipo cliente ?>
-                                <option value="<?= $usuario['id'] ?>" <?= (isset($ticket) && $ticket['responsable_id'] == $usuario['id']) ? 'selected' : '' ?>><?= $usuario['nombre'] ?></option>
+                                <option value="<?= $usuario['id'] ?>" <?= ($valor('responsable_id') == $usuario['id']) ? 'selected' : '' ?>><?= $usuario['nombre'] ?></option>
                              <?php endif; ?>
                         <?php endforeach; ?>
                     </select>
@@ -53,7 +69,7 @@
                     <select class="w-full appearance-none rounded-lg border border-gray-300 dark:border-[#3b4754] bg-white dark:bg-[#1c2127] text-[#111418] dark:text-white h-14 px-4 pr-10 text-base font-normal focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-colors" name="tipo_ticket_id" required>
                         <option disabled="" selected="" value="">Seleccione tipo</option>
                          <?php foreach ($tipos as $tipo): ?>
-                            <option value="<?= $tipo['id'] ?>" data-cliente="<?= esc($tipo['cliente_id'] ?? '') ?>" <?= (isset($ticket) && $ticket['tipo_ticket_id'] == $tipo['id']) ? 'selected' : '' ?>><?= $tipo['nombre'] ?></option>
+                            <option value="<?= $tipo['id'] ?>" data-cliente="<?= esc($tipo['cliente_id'] ?? '') ?>" <?= ($valor('tipo_ticket_id') == $tipo['id']) ? 'selected' : '' ?>><?= $tipo['nombre'] ?></option>
                         <?php endforeach; ?>
                     </select>
                     <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-[#9dabb9]">
@@ -70,7 +86,7 @@
                 <div class="relative">
                     <select class="w-full appearance-none rounded-lg border border-gray-300 dark:border-[#3b4754] bg-white dark:bg-[#1c2127] text-[#111418] dark:text-white h-14 px-4 pr-10 text-base font-normal focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-colors" name="prioridad_ticket_id" required>
                         <?php foreach ($prioridades as $prioridad): ?>
-                            <option value="<?= $prioridad['id'] ?>" <?= (isset($ticket) ? ($ticket['prioridad_ticket_id'] == $prioridad['id']) : (2 == $prioridad['id'])) ? 'selected' : '' ?>><?= $prioridad['nombre'] ?></option>
+                            <option value="<?= $prioridad['id'] ?>" <?= (($valor('prioridad_ticket_id') ?: 2) == $prioridad['id']) ? 'selected' : '' ?>><?= $prioridad['nombre'] ?></option>
                         <?php endforeach; ?>
                     </select>
                     <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-[#9dabb9]">
@@ -84,7 +100,7 @@
                  <div class="relative">
                     <select class="w-full appearance-none rounded-lg border border-gray-300 dark:border-[#3b4754] bg-white dark:bg-[#1c2127] text-[#111418] dark:text-white h-14 px-4 pr-10 text-base font-normal focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-colors" name="estado_ticket_id" required>
                         <?php foreach ($estados as $estado): ?>
-                            <option value="<?= $estado['id'] ?>" <?= (isset($ticket) && $ticket['estado_ticket_id'] == $estado['id']) ? 'selected' : '' ?>><?= $estado['nombre'] ?></option>
+                            <option value="<?= $estado['id'] ?>" <?= ($valor('estado_ticket_id') == $estado['id']) ? 'selected' : '' ?>><?= $estado['nombre'] ?></option>
                         <?php endforeach; ?>
                     </select>
                     <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-[#9dabb9]">
@@ -97,7 +113,29 @@
 
             <div class="flex flex-col gap-2">
                 <label class="text-[#111418] dark:text-white text-base font-medium leading-normal">Descripción</label>
-                <textarea class="w-full rounded-lg border border-gray-300 dark:border-[#3b4754] bg-white dark:bg-[#1c2127] text-[#111418] dark:text-white min-h-[140px] p-4 text-base font-normal placeholder:text-[#9dabb9] focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-colors resize-none" name="descripcion" placeholder="Por favor describa el problema en detalle, incluyendo pasos para reproducirlo..."><?= isset($ticket) ? $ticket['descripcion'] : '' ?></textarea>
+                <textarea class="w-full rounded-lg border border-gray-300 dark:border-[#3b4754] bg-white dark:bg-[#1c2127] text-[#111418] dark:text-white min-h-[140px] p-4 text-base font-normal placeholder:text-[#9dabb9] focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-colors resize-none" name="descripcion" placeholder="Por favor describa el problema en detalle, incluyendo pasos para reproducirlo..."><?= esc($valor('descripcion')) ?></textarea>
+            </div>
+
+            <div class="flex flex-col gap-2">
+                <span class="text-[#111418] dark:text-white text-base font-medium leading-normal">Planificación (opcional)</span>
+                <div class="grid grid-cols-2 gap-3 campos-planificacion">
+                    <div class="flex flex-col gap-1">
+                        <label for="fecha_inicio" class="text-sm font-medium text-text-secondary">Fecha inicio</label>
+                        <input type="date" id="fecha_inicio" name="fecha_inicio" value="<?= esc($planificado('fecha', 'inicio')) ?>" class="w-full h-12 rounded-lg border border-gray-300 dark:border-[#3b4754] bg-white dark:bg-[#1c2127] text-[#111418] dark:text-white px-3 focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-colors">
+                    </div>
+                    <div class="flex flex-col gap-1">
+                        <label for="hora_inicio" class="text-sm font-medium text-text-secondary">Hora inicio</label>
+                        <input type="time" id="hora_inicio" name="hora_inicio" value="<?= esc($planificado('hora', 'inicio')) ?>" class="w-full h-12 rounded-lg border border-gray-300 dark:border-[#3b4754] bg-white dark:bg-[#1c2127] text-[#111418] dark:text-white px-3 focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-colors">
+                    </div>
+                    <div class="flex flex-col gap-1">
+                        <label for="fecha_fin" class="text-sm font-medium text-text-secondary">Fecha fin</label>
+                        <input type="date" id="fecha_fin" name="fecha_fin" value="<?= esc($planificado('fecha', 'fin')) ?>" class="w-full h-12 rounded-lg border border-gray-300 dark:border-[#3b4754] bg-white dark:bg-[#1c2127] text-[#111418] dark:text-white px-3 focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-colors">
+                    </div>
+                    <div class="flex flex-col gap-1">
+                        <label for="hora_fin" class="text-sm font-medium text-text-secondary">Hora fin</label>
+                        <input type="time" id="hora_fin" name="hora_fin" value="<?= esc($planificado('hora', 'fin')) ?>" class="w-full h-12 rounded-lg border border-gray-300 dark:border-[#3b4754] bg-white dark:bg-[#1c2127] text-[#111418] dark:text-white px-3 focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-colors">
+                    </div>
+                </div>
             </div>
 
             <div class="flex flex-col gap-2">
@@ -133,6 +171,34 @@ document.querySelector('form').addEventListener('submit', function() {
     btn.disabled = true;
     btn.innerHTML = '<span class="material-symbols-outlined text-[20px] animate-spin">progress_activity</span> <?= isset($ticket) ? "Actualizando..." : "Creando..." ?>';
 });
+
+// Planificación: se avisa en el propio campo antes de enviar, para no perder
+// los adjuntos elegidos. El servidor vuelve a comprobarlo.
+(function () {
+    const campo = id => document.getElementById(id);
+    const ids = ['fecha_inicio', 'hora_inicio', 'fecha_fin', 'hora_fin'];
+
+    function comprobar() {
+        ids.forEach(id => campo(id).setCustomValidity(''));
+
+        ['inicio', 'fin'].forEach(extremo => {
+            if (campo('hora_' + extremo).value && !campo('fecha_' + extremo).value) {
+                campo('fecha_' + extremo).setCustomValidity('Pon también la fecha de ' + extremo + '.');
+            }
+        });
+
+        if (campo('fecha_inicio').value && campo('fecha_fin').value) {
+            const inicio = campo('fecha_inicio').value + 'T' + (campo('hora_inicio').value || '00:00');
+            const fin = campo('fecha_fin').value + 'T' + (campo('hora_fin').value || '23:59');
+            if (fin < inicio) {
+                campo('fecha_fin').setCustomValidity('El fin no puede ser anterior al inicio.');
+            }
+        }
+    }
+
+    ids.forEach(id => campo(id).addEventListener('input', comprobar));
+    comprobar();
+})();
 
 let selectedFiles = [];
 
@@ -261,3 +327,8 @@ function updateInput() {
     filtrarTipos();
 })();
 </script>
+
+<style>
+/* Que el calendario y el reloj del navegador se vean en modo oscuro. */
+.dark .campos-planificacion input { color-scheme: dark; }
+</style>

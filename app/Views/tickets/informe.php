@@ -73,6 +73,9 @@ $esImagen = static fn(array $item) => ($item['type'] ?? '') === 'image';
                 'Fecha de registro'     => $fmt($ticket['fecha_creacion']),
                 'Movimientos'           => count($movimientos),
             ];
+            if ($planificacion = \App\Models\TicketModel::textoPlanificacion($ticket)) {
+                $campos['Planificación'] = $planificacion;
+            }
             foreach ($campos as $rotulo => $valor): ?>
                 <div class="flex justify-between gap-4 border-b border-dashed border-[#e5e7eb] dark:border-[#2c3b4a] pb-2 print:border-gray-400">
                     <dt class="text-text-secondary shrink-0"><?= esc($rotulo) ?></dt>

@@ -162,6 +162,57 @@ class Tickets extends Controller
             return true;
         });
     }
+
+    /**
+     * Lee del formulario el inicio y el fin de la tarea.
+     *
+     * Son opcionales. Con fecha pero sin hora, el inicio se toma a las 00:00 y
+     * el fin a las 23:59, para que el día completo quede dentro.
+     *
+     * @return array{0: array<string, string|null>, 1: string|null} Datos a
+     *         guardar y mensaje de error, si lo hay.
+     */
+    private function leerPlanificacion(): array
+    {
+        $datos = [];
+
+        foreach (['inicio' => '00:00', 'fin' => '23:59'] as $extremo => $horaPorDefecto) {
+            $fecha = $this->request->getPost('fecha_' . $extremo);
+
+            // El campo no viene en el formulario: no se toca lo que hubiera.
+            if ($fecha === null) {
+                continue;
+            }
+
+            $fecha = trim((string) $fecha);
+            $hora  = trim((string) $this->request->getPost('hora_' . $extremo));
+
+            if ($fecha === '') {
+                if ($hora !== '') {
+                    return [[], "Has puesto hora de {$extremo} pero falta la fecha."];
+                }
+                $datos['fecha_' . $extremo] = null;
+                continue;
+            }
+
+            $texto   = $fecha . ' ' . ($hora === '' ? $horaPorDefecto : substr($hora, 0, 5));
+            $momento = \DateTime::createFromFormat('!Y-m-d H:i', $texto);
+
+            // La segunda comprobación descarta fechas como el 31 de febrero.
+            if (! $momento || $momento->format('Y-m-d H:i') !== $texto) {
+                return [[], "La fecha u hora de {$extremo} no es válida."];
+            }
+
+            $datos['fecha_' . $extremo] = $momento->format('Y-m-d H:i:s');
+        }
+
+        if (! empty($datos['fecha_inicio']) && ! empty($datos['fecha_fin']) && $datos['fecha_fin'] < $datos['fecha_inicio']) {
+            return [[], 'El fin no puede ser anterior al inicio.'];
+        }
+
+        return [$datos, null];
+    }
+
     public function store()
     {
         $ticketModel = new TicketModel();
@@ -191,6 +242,13 @@ class Tickets extends Controller
         if (empty($data['cliente_id']) || empty($data['tipo_ticket_id']) || empty($data['descripcion'])) {
             return redirect()->back()->withInput()->with('errors', 'Campos obligatorios faltantes.');
         }
+
+        [$planificacion, $errorPlanificacion] = $this->leerPlanificacion();
+        if ($errorPlanificacion) {
+            return redirect()->back()->withInput()->with('errors', $errorPlanificacion);
+        }
+        $data += $planificacion;
+        $textoPlanificacion = TicketModel::textoPlanificacion($data);
 
         // 3. Insertar Ticket
         $ticketId = $ticketModel->insert($data);
@@ -260,7 +318,7 @@ class Tickets extends Controller
                 [$data['responsable_id'] ?? null],
                 [
                     'title'      => 'Nuevo Ticket Asignado',
-                    'message'    => $data['descripcion'],
+                    'message'    => $data['descripcion'] . ($textoPlanificacion ? " ({$textoPlanificacion})" : ''),
                     'link'       => "/tickets/detail/{$ticketId}",
                     'icon'       => session()->get('imagen'),
                     'image'      => $firstImg,
@@ -285,6 +343,11 @@ class Tickets extends Controller
         // Obtener el ticket actual
         $oldTicket = $ticketModel->find($id);
 
+        [$planificacion, $errorPlanificacion] = $this->leerPlanificacion();
+        if ($errorPlanificacion) {
+            return redirect()->back()->withInput()->with('errors', $errorPlanificacion);
+        }
+
         $data = [
             'cliente_id' => $this->request->getPost('cliente_id'),
             'responsable_id' => $this->request->getPost('responsable_id') ?: null,
@@ -300,6 +363,10 @@ class Tickets extends Controller
         $data = array_filter($data, function($value) {
             return !is_null($value) && $value !== '';
         });
+
+        // Después del filtro: aquí un null sí se guarda, para poder quitar la
+        // planificación dejando las fechas en blanco.
+        $data = array_merge($data, $planificacion);
 
         // Actualizar el ticket
         $ticketModel->update($id, $data);
@@ -434,6 +501,19 @@ class Tickets extends Controller
                 'usuario_id' => session()->get('id')
             ];
             $ticketMovimientoModel->insert($movimiento);
+        }
+
+        // Comprobar cambios en el inicio o el fin de la tarea
+        $antes   = TicketModel::textoPlanificacion($oldTicket);
+        $despues = TicketModel::textoPlanificacion(array_merge($oldTicket, $planificacion));
+        if ($antes !== $despues) {
+            $ticketMovimientoModel->insert([
+                'ticket_id' => $id,
+                'tipo_movimiento' => 'Cambio de Planificación',
+                'descripcion' => $despues ? "Se planifica la tarea: {$despues}" : 'Se quita la planificación de la tarea',
+                'auto' => 1,
+                'usuario_id' => session()->get('id')
+            ]);
         }
 
         // Comprobar cambios en la programación

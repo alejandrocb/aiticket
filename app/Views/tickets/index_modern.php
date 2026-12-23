@@ -193,6 +193,23 @@
                     <!-- Primary Description (Ticket Title/Desc) -->
                     <p class="text-[#111418] dark:text-white text-base font-bold leading-normal mb-1 ticket-desc"><?= esc(substr($ticket['descripcion'], 0, 80)) . (strlen($ticket['descripcion']) > 80 ? '...' : '') ?></p>
                     
+                    <?php if ($planificacion = \App\Models\TicketModel::textoPlanificacion($ticket)): ?>
+                        <?php
+                            $colorSituacion = [
+                                'Por empezar' => 'text-blue-700 dark:text-blue-300 bg-blue-100 dark:bg-blue-900/30',
+                                'En plazo'    => 'text-green-400 bg-green-400/10',
+                                'Vencida'     => 'text-red-700 dark:text-red-300 bg-red-100 dark:bg-red-900/30',
+                            ];
+                        ?>
+                        <div class="flex flex-wrap items-center gap-2 mt-1">
+                            <span class="material-symbols-outlined text-primary text-[18px]">event</span>
+                            <span class="text-sm font-medium text-[#111418] dark:text-white"><?= esc($planificacion) ?></span>
+                            <?php if ($situacion = \App\Models\TicketModel::situacionPlanificacion($ticket)): ?>
+                                <span class="rounded-full px-2 py-1 text-xs font-medium <?= $colorSituacion[$situacion] ?>"><?= esc($situacion) ?></span>
+                            <?php endif; ?>
+                        </div>
+                    <?php endif; ?>
+
                     <!-- Secondary Description (Last User Movement) -->
                     <?php if (!empty($ticket['ultimo_movimiento'])): ?>
                          <div class="flex items-center gap-2 mt-1">

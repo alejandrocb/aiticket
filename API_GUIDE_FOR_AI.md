@@ -455,7 +455,9 @@ X-API-KEY: tu_clave_api
 - `responsable_id` - Asignar o cambiar responsable
 - `escenario_id` - Cambiar el escenario
 - `media` - Actualizar archivos adjuntos (JSON)
-- `fecha_inicio_publicacion` - Programar o desprogramar un ticket
+- `fecha_inicio_publicacion` - Programar o desprogramar un ticket (queda oculto hasta esa fecha)
+- `fecha_inicio` - Inicio de la tarea, `YYYY-MM-DD HH:MM:SS` en hora de Canarias, o `null`. No oculta el ticket
+- `fecha_fin` - Fin de la tarea, mismo formato. La API no comprueba que sea posterior al inicio
 - `visto_responsable_at` - Marcar como visto por el responsable
 - `leido_responsable_at` - Marcar como leido por el responsable
 

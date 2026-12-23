@@ -13,6 +13,24 @@
             </div>
         </div>
 
+        <!-- Planificación -->
+                    <?php if ($planificacion = \App\Models\TicketModel::textoPlanificacion($ticket)): ?>
+                        <?php
+                            $colorSituacion = [
+                                'Por empezar' => 'text-blue-700 dark:text-blue-300 bg-blue-100 dark:bg-blue-900/30',
+                                'En plazo'    => 'text-green-400 bg-green-400/10',
+                                'Vencida'     => 'text-red-700 dark:text-red-300 bg-red-100 dark:bg-red-900/30',
+                            ];
+                        ?>
+                        <div class="flex flex-wrap items-center gap-2 ">
+                            <span class="material-symbols-outlined text-primary text-[18px]">event</span>
+                            <span class="text-sm font-medium text-[#111418] dark:text-white"><?= esc($planificacion) ?></span>
+                            <?php if ($situacion = \App\Models\TicketModel::situacionPlanificacion($ticket)): ?>
+                                <span class="rounded-full px-2 py-1 text-xs font-medium <?= $colorSituacion[$situacion] ?>"><?= esc($situacion) ?></span>
+                            <?php endif; ?>
+                        </div>
+                    <?php endif; ?>
+
         <!-- Badges -->
         <div class="flex gap-2 flex-wrap">
             <div class="flex h-7 items-center justify-center gap-x-1.5 rounded-full bg-blue-100 dark:bg-blue-900/30 pl-2 pr-3 border border-blue-200 dark:border-blue-800">

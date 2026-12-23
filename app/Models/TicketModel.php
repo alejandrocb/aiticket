@@ -21,6 +21,14 @@ class TicketModel extends Model
      */
     public const ESTADOS_NO_ABIERTOS = [3, 11];
 
+    /**
+     * Zona en la que se escriben el inicio y el fin de las tareas.
+     *
+     * La aplicación trabaja en UTC, así que para saber si una tarea ya ha
+     * empezado o ha vencido hay que comparar con la hora de aquí.
+     */
+    public const ZONA_TAREAS = 'Atlantic/Canary';
+
     protected $table = 'tickets';
     protected $primaryKey = 'id';
 
@@ -40,6 +48,8 @@ class TicketModel extends Model
         'escenario_id',
         'media',
         'fecha_inicio_publicacion',
+        'fecha_inicio',
+        'fecha_fin',
         'visto_responsable_at',
         'leido_responsable_at'
     ];
@@ -566,6 +576,52 @@ class TicketModel extends Model
         // Un valor negativo solo puede salir de datos incoherentes; antes que
         // enseñar un tiempo imposible, se deja sin dato.
         return $minutos >= 0 ? $minutos : null;
+    }
+
+    /**
+     * Planificación de un ticket en texto: "24/12/2026 09:00 – 11:00".
+     * Devuelve null si el ticket no tiene ni inicio ni fin.
+     */
+    public static function textoPlanificacion(array $ticket): ?string
+    {
+        $inicio = empty($ticket['fecha_inicio']) ? null : strtotime($ticket['fecha_inicio']);
+        $fin    = empty($ticket['fecha_fin']) ? null : strtotime($ticket['fecha_fin']);
+
+        if ($inicio && $fin) {
+            $mismoDia = date('Y-m-d', $inicio) === date('Y-m-d', $fin);
+
+            return date('d/m/Y H:i', $inicio) . ' – ' . date($mismoDia ? 'H:i' : 'd/m/Y H:i', $fin);
+        }
+
+        if ($inicio) {
+            return 'Desde el ' . date('d/m/Y H:i', $inicio);
+        }
+
+        return $fin ? 'Hasta el ' . date('d/m/Y H:i', $fin) : null;
+    }
+
+    /**
+     * En qué punto está la tarea: 'Por empezar', 'En plazo' o 'Vencida'.
+     * Null si no está planificada o si el ticket ya está cerrado, finalizado
+     * o anulado.
+     */
+    public static function situacionPlanificacion(array $ticket): ?string
+    {
+        $inicio = $ticket['fecha_inicio'] ?? null;
+        $fin    = $ticket['fecha_fin'] ?? null;
+
+        if ((! $inicio && ! $fin) || in_array((int) $ticket['estado_ticket_id'], [3, 10, 11], true)) {
+            return null;
+        }
+
+        // Las tres fechas en el mismo formato: se comparan como texto.
+        $ahora = (new \DateTime('now', new \DateTimeZone(self::ZONA_TAREAS)))->format('Y-m-d H:i:s');
+
+        if ($fin && $fin < $ahora) {
+            return 'Vencida';
+        }
+
+        return $inicio && $inicio > $ahora ? 'Por empezar' : 'En plazo';
     }
 
     public function getTicketsCount($status = 'abiertos')
