@@ -55,10 +55,16 @@
                 <span class="material-symbols-outlined">groups</span>
                 <span class="text-sm font-medium"><?= etiqueta('clientes') ?></span>
             </a>
+            <?php if (session()->get('rol_id') == \App\Filters\AdminFilter::ROL_ADMIN): ?>
             <a href="<?= base_url('usuarios') ?>" class="flex items-center gap-3 w-full px-3 py-2 <?= (strpos(uri_string(), 'usuarios') !== false) ? 'bg-primary/10 text-primary' : 'text-text-secondary hover:text-[#111418] dark:hover:text-white hover:bg-gray-100 dark:hover:bg-[#2c3b4a]' ?> rounded-xl transition-colors">
                 <span class="material-symbols-outlined">person</span>
                 <span class="text-sm font-medium">Usuarios</span>
             </a>
+            <a href="<?= base_url('claves-api') ?>" class="flex items-center gap-3 w-full px-3 py-2 <?= (strpos(uri_string(), 'claves-api') !== false) ? 'bg-primary/10 text-primary' : 'text-text-secondary hover:text-[#111418] dark:hover:text-white hover:bg-gray-100 dark:hover:bg-[#2c3b4a]' ?> rounded-xl transition-colors">
+                <span class="material-symbols-outlined">key</span>
+                <span class="text-sm font-medium">Claves de API</span>
+            </a>
+            <?php endif; ?>
             
             <div class="pt-2 pb-1 px-3">
                 <p class="text-xs font-semibold text-text-secondary uppercase tracking-wider">Maestros</p>

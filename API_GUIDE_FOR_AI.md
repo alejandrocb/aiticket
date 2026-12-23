@@ -10,11 +10,28 @@ API REST para leer y gestionar tickets, clientes e imágenes. Sirve tanto para p
 | Autenticación | Cabecera `X-API-KEY: <clave>` en **todas** las peticiones |
 | Formato | JSON (`Content-Type: application/json`), salvo la subida de imágenes |
 
-La clave la entrega el administrador. Da acceso completo a todos los escenarios: guárdala en una variable de entorno y no la escribas en el código, en los registros ni en una conversación.
+La clave la crea un administrador en la web, en **Claves de API**. Cada una pertenece a un usuario, da acceso solo a los escenarios elegidos, puede ser de solo lectura y puede caducar. Guárdala en una variable de entorno y no la escribas en el código, en los registros ni en una conversación.
+
+- **Autor:** todo lo que se crea queda a nombre del usuario de la clave. No hace falta enviar `usuario_id`; si se envía, se ignora.
+- **Escenarios:** los tickets y clientes de otros escenarios no aparecen en los listados, y al pedirlos responden como si no existieran.
+- **Clave general:** las integraciones antiguas usan una clave única que lo ve todo. Con ella, `usuario_id` y `escenario_id` son obligatorios donde se indica. Se retirará: pide una clave propia.
+
+Para saber con qué usuario, permiso y escenarios trabaja tu clave:
 
 ```bash
 export AITICKET_API_KEY='...'
-curl -H "X-API-KEY: $AITICKET_API_KEY" https://{dominio}/api/metadata
+curl -H "X-API-KEY: $AITICKET_API_KEY" https://{dominio}/api/me
+```
+```json
+{
+  "status": "success",
+  "data": {
+    "usuario": { "id": "5", "nombre": "Integración X" },
+    "solo_lectura": false,
+    "caduca_at": null,
+    "escenarios": [ { "id": "1", "nombre": "General" } ]
+  }
+}
 ```
 
 ### Cómo saber si ha ido bien
@@ -38,10 +55,12 @@ curl -H "X-API-KEY: $AITICKET_API_KEY" https://{dominio}/api/metadata
 |---|---|
 | 200 | Correcto **o** error: mira `status` |
 | 201 | Imágenes guardadas |
-| 400, 413, 415 | Imágenes rechazadas (apartado 6) |
-| 401 | Falta la clave o no es válida |
+| 400 | Actualización sin ningún campo válido, o imágenes rechazadas (apartado 6) |
+| 401 | Falta la clave, no es válida, ha caducado o está anulada |
+| 403 | La clave es de solo lectura, o el cliente o el escenario no están a su alcance |
+| 413, 415 | Imágenes rechazadas (apartado 6) |
 | 404 | La ruta no existe; en imágenes, no existe el ticket o el fichero |
-| 500 | JSON mal formado, actualización sin ningún campo o fallo interno |
+| 500 | JSON mal formado o fallo interno |
 
 ### Fechas y números
 
@@ -54,6 +73,7 @@ curl -H "X-API-KEY: $AITICKET_API_KEY" https://{dominio}/api/metadata
 
 | Método | Ruta | Para qué |
 |---|---|---|
+| GET | `/me` | Usuario, permiso y escenarios de la clave |
 | GET | `/metadata` | Estados, tipos y prioridades |
 | GET | `/clientes/list` | Listar clientes |
 | POST | `/clientes/create` | Crear un cliente |
@@ -73,14 +93,14 @@ Devuelve `data.estados`, `data.tipos` y `data.prioridades`, cada elemento con `i
 
 ### GET /clientes/list
 
-Devuelve todos los clientes: `id`, `nombre`, `email`, `telefono`, `direccion`, `escenario` y `responsable_defecto_id`.
+Devuelve los clientes de tus escenarios: `id`, `nombre`, `email`, `telefono`, `direccion`, `escenario` y `responsable_defecto_id`.
 
 ### POST /clientes/create
 
 | Campo | Obligatorio | Notas |
 |---|:---:|---|
 | `nombre` | Sí | Único en todo el sistema |
-| `escenario` | Sí | ID del escenario |
+| `escenario` | Sí | ID de uno de tus escenarios, de `/me` |
 | `email` | No | |
 | `telefono` | No | |
 | `direccion` | No | |
@@ -93,7 +113,7 @@ Devuelve todos los clientes: `id`, `nombre`, `email`, `telefono`, `direccion`, `
 
 ### GET /tickets/list
 
-Los 100 tickets más recientes de todos los escenarios, del más nuevo al más antiguo, con `cliente_nombre` y `estado_nombre`. No admite filtros ni paginación.
+Los 100 tickets más recientes de tus escenarios, del más nuevo al más antiguo, con `cliente_nombre` y `estado_nombre`. No admite filtros ni paginación.
 
 ### GET /tickets/detail/{id}
 
@@ -104,8 +124,8 @@ El ticket completo y su lista `movimientos`, del más reciente al más antiguo. 
 | Campo | Obligatorio | Notas |
 |---|:---:|---|
 | `cliente_id` | Sí | |
-| `usuario_id` | Sí | Quien crea el ticket |
-| `escenario_id` | Sí | El mismo que el `escenario` del cliente |
+| `usuario_id` | Solo con la clave general | Quien crea el ticket |
+| `escenario_id` | Solo con la clave general | El mismo que el `escenario` del cliente. Con una clave propia se pone solo |
 | `tipo_ticket_id` | Sí | De `/metadata` |
 | `prioridad_ticket_id` | Sí | De `/metadata` |
 | `descripcion` | Sí | Texto plano, sin HTML |
@@ -118,8 +138,6 @@ El ticket completo y su lista `movimientos`, del más reciente al más antiguo. 
 ```json
 {
   "cliente_id": 1,
-  "usuario_id": 3,
-  "escenario_id": 1,
   "tipo_ticket_id": 1,
   "prioridad_ticket_id": 2,
   "responsable_id": 5,
@@ -154,7 +172,7 @@ El cambio no queda anotado en el historial. Añade un movimiento que lo explique
 | Campo | Obligatorio | Notas |
 |---|:---:|---|
 | `ticket_id` | Sí | |
-| `usuario_id` | Sí | Quien escribe |
+| `usuario_id` | Solo con la clave general | Quien escribe |
 | `tipo_movimiento` | Sí | Texto libre; para un comentario, `Comentario` |
 | `descripcion` | Sí | |
 | `auto` | No | `1` si lo genera el sistema sin que lo pida una persona. No se muestra como último movimiento en el listado |
@@ -162,7 +180,6 @@ El cambio no queda anotado en el historial. Añade un movimiento que lo explique
 ```json
 {
   "ticket_id": 892,
-  "usuario_id": 5,
   "tipo_movimiento": "Comentario",
   "descripcion": "Se ha avisado al proveedor."
 }
@@ -179,12 +196,11 @@ Se envía como `multipart/form-data`, **no como JSON**.
 | Campo | Obligatorio | Notas |
 |---|:---:|---|
 | `media[]` | Sí | De 1 a 10 imágenes JPG, PNG o WebP. Máximo 10 MB cada una y 64 MB en total |
-| `usuario_id` | Sí | Quien las añade |
+| `usuario_id` | Solo con la clave general | Quien las añade |
 | `descripcion` | No | Texto que las acompaña |
 
 ```bash
 curl -H "X-API-KEY: $AITICKET_API_KEY" \
-  -F "usuario_id=5" \
   -F "descripcion=Fotos de la avería" \
   -F "media[]=@foto1.jpg" \
   -F "media[]=@foto2.png" \
@@ -208,7 +224,7 @@ Las imágenes quedan en un movimiento nuevo; `id` es el de ese movimiento. Si un
 
 | HTTP | Motivo |
 |---|---|
-| 400 | Falta `usuario_id` o no existe, o el número de imágenes no es válido |
+| 400 | El número de imágenes no es válido o, con la clave general, falta `usuario_id` o no existe |
 | 404 | El ticket no existe |
 | 413 | Imagen demasiado grande |
 | 415 | No es JPG, PNG ni WebP. Se mira el contenido, no la extensión |
@@ -234,8 +250,8 @@ Los enlaces `https://{dominio}/upload/tickets/...` no funcionan con la clave: ex
 
 - **No repitas una escritura a ciegas.** La API no detecta duplicados. Si una creación falla por tiempo agotado o con un error 5xx, comprueba en `/tickets/list` o `/tickets/detail/{id}` si llegó a guardarse antes de reintentar.
 - **Avisos:** lo que se crea o cambia por la API no envía notificaciones a los usuarios.
-- **Usuarios:** no hay ruta para listarlos. Pide al administrador los `usuario_id` que necesites.
-- **Escenarios:** la clave los ve todos. Si trabajas con uno, filtra por `escenario_id` en los tickets y por `escenario` en los clientes.
+- **Usuarios:** no hay ruta para listarlos. Si vas a asignar responsables, pide al administrador sus ID.
+- **Una clave por aplicación:** así se puede anular una sin afectar a las demás.
 - **Frecuencia:** guarda en memoria los catálogos y los clientes, y no consultes `/tickets/list` más de una vez por minuto.
 - **Entorno real:** no hay API de pruebas. Lo que se crea aparece en la web, y la API no permite borrarlo.
 
@@ -243,7 +259,7 @@ Los enlaces `https://{dominio}/upload/tickets/...` no funcionan con la clave: ex
 
 Crear un ticket, adjuntarle una foto y pasarlo a otro estado:
 
-1. `GET /metadata` y `GET /clientes/list` para obtener los ID.
+1. `GET /me`, `GET /metadata` y `GET /clientes/list` para obtener los ID.
 2. `POST /tickets/create` y guardar el `id` devuelto.
 3. `POST /tickets/{id}/media` con la foto.
 4. `POST /tickets/update` con el nuevo `estado_ticket_id`.

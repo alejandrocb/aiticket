@@ -31,15 +31,15 @@ Todo el sistema está segmentado por **escenarios** (agrupaciones lógicas de cl
 
 El patrón se repite literalmente en 6 ficheros: un método privado `getEscenariosActivos()` que lee `session()->get('id')`, consulta `usuario_escenario` y devuelve un array de IDs, seguido de `->whereIn('tickets.escenario_id', $escenariosActivos)`. Está duplicado en `TicketModel`, `ClienteModel`, `UsuarioModel`, `TicketRecurrenteModel`, `Tickets` y `Home`. **Cualquier consulta nueva de datos de negocio debe filtrar por escenarios activos o filtrará datos entre tenants.** Si el array viene vacío hay que devolver `[]` / `0`, nunca todos los registros.
 
-Consecuencia importante: los modelos dependen de la sesión HTTP. Por eso [Api.php](app/Controllers/Api.php) **no** usa los métodos del modelo con filtro de escenario, sino queries propias con `findAll()` — la API es de nivel admin y lo ve todo.
+Consecuencia importante: los modelos dependen de la sesión HTTP. Por eso [Api.php](app/Controllers/Api.php) **no** usa los métodos del modelo con filtro de escenario, sino queries propias que filtra por los escenarios de la clave.
 
 ### Autenticación y filtros
 
 - Sesión clásica: `AuthController::login` verifica con `password_verify` y guarda `id`, `nombre`, `email`, `rol_id`, `imagen`, `isLoggedIn` en sesión.
 - `App\Filters\AuthFilter` (alias `auth`) protege el grupo grande de rutas en [Routes.php](app/Config/Routes.php). El grupo `api` queda **fuera** de ese filtro.
-- La API se autentica sola en `Api::initController` comparando la cabecera `X-API-KEY` con `getenv('SIMM_API_KEY')`; si la env no existe, devuelve 401 (fail-safe). Contrato completo en [API_GUIDE_FOR_AI.md](API_GUIDE_FOR_AI.md).
+- La API se autentica sola en `Api::initController` con la cabecera `X-API-KEY`. Hay claves por usuario (`ApiClaveModel`, tablas `api_claves` y `api_clave_escenario`, pantalla `claves-api`), de las que solo se guarda el hash, y queda una clave general en `SIMM_API_KEY`, que lo ve todo y está en retirada. **Con una clave personal (`$this->clave !== null`) toda ruta nueva de la API debe pasar por `alcanza()` o `ticketAccesible()`**, y el autor es siempre el usuario de la clave. Contrato completo en [API_GUIDE_FOR_AI.md](API_GUIDE_FOR_AI.md).
 - **CSRF está desactivado** globalmente en [Filters.php](app/Config/Filters.php) (comentado en `$globals`). Los formularios POST no llevan token; si lo activas, hay que tocar todas las vistas.
-- Roles por `rol_id`: 1 admin, 2 soporte, 3 cliente. Se comprueban con `==` a pelo en los controladores; no hay capa de permisos.
+- Roles por `rol_id`: 1 admin, 2 soporte, 3 cliente. El filtro `admin` (`AdminFilter`) protege `usuarios` y `claves-api` y mira el rol en la BD, no en la sesión. En el resto se comprueban con `==` a pelo en los controladores; no hay capa de permisos.
 
 ### Vistas: convención `_modern` y `$content`
 

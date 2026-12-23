@@ -22,7 +22,6 @@ $routes->group('', ['filter' => 'auth'], function($routes) {
     
     $routes->get('dashboard', 'Home::index');
     $routes->get('/', 'Home::index');
-    $routes->resource('usuarios', ['controller' => 'Usuarios']);
     $routes->resource('contactos');
     $routes->resource('tiposticket', ['controller' => 'TiposTicket']);
     $routes->resource('estadosticket', ['controller' => 'EstadosTicket']);
@@ -85,6 +84,15 @@ $routes->group('', ['filter' => 'auth'], function($routes) {
     $routes->post('profile/updateEscenarios', 'Profile::updateEscenarios');
 });
 
+// Solo administradores: desde aquí se cambian roles, contraseñas y accesos.
+$routes->group('', ['filter' => 'admin'], function($routes) {
+    $routes->resource('usuarios', ['controller' => 'Usuarios']);
+
+    $routes->get('claves-api', 'ClavesApi::index');
+    $routes->post('claves-api', 'ClavesApi::store');
+    $routes->post('claves-api/anular/(:num)', 'ClavesApi::anular/$1');
+});
+
 // API Routes
 $routes->group('api', function($routes) {
     $routes->get('clientes/list', 'Api::listClients');
@@ -99,4 +107,5 @@ $routes->group('api', function($routes) {
     $routes->get('tickets/(:num)/media/(:segment)', 'Api::getMedia/$1/$2');
     
     $routes->get('metadata', 'Api::metadata');
+    $routes->get('me', 'Api::me');
 });
