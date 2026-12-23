@@ -521,6 +521,50 @@ X-API-KEY: tu_clave_api
 
 ---
 
+### 3.5 IMAGENES DE UN TICKET
+
+#### 3.5.1 Subir imagenes
+
+| | |
+|---|---|
+| **Endpoint** | `POST /api/tickets/{id}/media` |
+| **Descripcion** | Anade imagenes al ticket. Quedan en un movimiento nuevo de tipo `Adjuntos` |
+| **Content-Type** | `multipart/form-data` (no JSON) |
+
+| Campo | Tipo | Obligatorio | Descripcion |
+|-------|------|:-----------:|-------------|
+| `media[]` | fichero | SI | De 1 a 10 imagenes JPG, PNG o WebP, de 10 MB como maximo cada una y 64 MB en total |
+| `usuario_id` | int | SI | ID del usuario que las anade |
+| `descripcion` | text | NO | Texto del movimiento |
+
+```
+curl -H "X-API-KEY: $API_KEY" -F "usuario_id=5" -F "media[]=@foto.jpg" https://{dominio}/api/tickets/892/media
+```
+
+**Respuesta exitosa (HTTP 201):**
+```json
+{
+  "status": "success",
+  "id": 2322,
+  "media": [ { "filename": "892/1798030103_2245c2cd88d362aacf58.jpg", "type": "image" } ]
+}
+```
+
+Si alguna imagen no es valida no se guarda ninguna. Errores: 400 (faltan datos), 404 (ticket inexistente), 413 (demasiado grande), 415 (formato no admitido).
+
+#### 3.5.2 Descargar una imagen
+
+| | |
+|---|---|
+| **Endpoint** | `GET /api/tickets/{id}/media/{fichero}` |
+| **Descripcion** | Devuelve el fichero. Con `?thumbnail=1`, su miniatura de 100x100 (o la imagen completa si no tiene) |
+
+`{fichero}` es la parte de `filename` que va detras de la barra. Los `filename` aparecen en el campo `media` (texto JSON) del ticket y de cada movimiento, en `GET /api/tickets/detail/{id}`.
+
+Los enlaces directos a `/upload/tickets/...` solo funcionan con sesion iniciada en la web.
+
+---
+
 ## 4. FLUJOS DE TRABAJO RECOMENDADOS
 
 ### 4.1 Flujo para crear un ticket completo
@@ -587,6 +631,8 @@ escenarios (1) ──── (N) clientes
 | 6 | GET | `/api/tickets/detail/{id}` | Ver ticket con movimientos |
 | 7 | POST | `/api/tickets/update` | Actualizar un ticket |
 | 8 | POST | `/api/tickets/movements/add` | Anadir movimiento a ticket |
+| 9 | POST | `/api/tickets/{id}/media` | Subir imagenes a un ticket |
+| 10 | GET | `/api/tickets/{id}/media/{fichero}` | Descargar una imagen |
 
 ---
 

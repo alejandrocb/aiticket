@@ -2,6 +2,7 @@
 
 namespace App\Controllers;
 
+use App\Libraries\Adjuntos;
 use CodeIgniter\Controller;
 use CodeIgniter\HTTP\ResponseInterface;
 use App\Models\TicketModel;
@@ -167,6 +168,97 @@ class Api extends Controller
         }
     }
     
+    // --- ADJUNTOS ---
+
+    private const MEDIA_MAX_FICHEROS = 10;
+    private const MEDIA_MAX_BYTES    = 10 * 1024 * 1024;
+    private const MEDIA_TIPOS        = ['image/jpeg', 'image/png', 'image/webp'];
+
+    /**
+     * Añade imágenes a un ticket. Llegan como multipart en `media[]` y quedan
+     * en un movimiento nuevo, igual que al subirlas desde la web.
+     */
+    public function addMedia($id)
+    {
+        $error = fn (int $codigo, string $mensaje) => $this->response->setStatusCode($codigo)
+            ->setJSON(['status' => 'error', 'message' => $mensaje]);
+
+        if (! (new TicketModel())->find($id)) {
+            return $error(404, 'Ticket not found');
+        }
+
+        $usuarioId = $this->request->getPost('usuario_id');
+        if (! is_string($usuarioId) || ! ctype_digit($usuarioId) || ! (new UsuarioModel())->find($usuarioId)) {
+            return $error(400, 'usuario_id is required and must exist');
+        }
+
+        $ficheros = Adjuntos::lista($this->request->getFiles()['media'] ?? null);
+        if (! $ficheros || count($ficheros) > self::MEDIA_MAX_FICHEROS) {
+            return $error(400, 'Send between 1 and ' . self::MEDIA_MAX_FICHEROS . ' images in media[]');
+        }
+
+        // Se comprueban todas antes de guardar ninguna.
+        foreach ($ficheros as $fichero) {
+            if (! $fichero->isValid()) {
+                return $error(400, 'Upload failed: ' . $fichero->getErrorString());
+            }
+            if ($fichero->getSize() > self::MEDIA_MAX_BYTES) {
+                return $error(413, 'Each image must be 10 MB or less');
+            }
+            $info = @getimagesize($fichero->getTempName());
+            if (! $info || ! in_array($info['mime'], self::MEDIA_TIPOS, true) || $fichero->getMimeType() !== $info['mime']) {
+                return $error(415, 'Only JPG, PNG and WebP images are allowed');
+            }
+            if ($info[0] * $info[1] > Adjuntos::MAX_PIXELES) {
+                return $error(413, 'Image dimensions are too large');
+            }
+        }
+
+        $guardados   = Adjuntos::guardar($ficheros, (int) $id);
+        $descripcion = trim((string) $this->request->getPost('descripcion'));
+        $modelo      = new TicketMovimientoModel();
+
+        try {
+            $movimientoId = $modelo->insert([
+                'ticket_id'        => $id,
+                'tipo_movimiento'  => 'Adjuntos',
+                'descripcion'      => $descripcion !== '' ? $descripcion : 'Se han añadido nuevos archivos adjuntos.',
+                'fecha_movimiento' => date('Y-m-d H:i:s'),
+                'usuario_id'       => $usuarioId,
+                'media'            => json_encode($guardados),
+            ]);
+        } catch (\Throwable $e) {
+            log_message('error', 'API addMedia: ' . $e->getMessage());
+            $movimientoId = false;
+        }
+
+        if (! $movimientoId) {
+            Adjuntos::borrar($guardados);
+
+            return $error(500, 'Could not save the images');
+        }
+
+        return $this->response->setStatusCode(201)->setJSON([
+            'status' => 'success',
+            'id'     => $movimientoId,
+            'media'  => $guardados,
+        ]);
+    }
+
+    /** Descarga un adjunto; con ?thumbnail=1, su miniatura. */
+    public function getMedia($id, $fichero)
+    {
+        $carpeta = (int) $id . '/';
+
+        // No todos los formatos tienen miniatura (WebP, por ejemplo): en ese
+        // caso se devuelve la imagen completa.
+        if ($this->request->getGet('thumbnail') === '1' && is_file(Adjuntos::carpeta() . $carpeta . 'thumbnails/' . basename($fichero))) {
+            $carpeta .= 'thumbnails/';
+        }
+
+        return Adjuntos::servir($this->response, $carpeta . $fichero);
+    }
+
     // --- METADATA (Enums) ---
     
     public function metadata() {

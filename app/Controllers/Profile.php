@@ -81,7 +81,14 @@ class Profile extends Controller
         $userId = session()->get('id');
         $img = $this->request->getFile('avatar');
 
-        if ($img->isValid() && !$img->hasMoved()) {
+        // Solo imágenes de verdad: la carpeta de avatares es pública.
+        $info = $img && $img->isValid() ? @getimagesize($img->getTempName()) : false;
+        if (! $info || ! in_array($info['mime'], ['image/jpeg', 'image/png', 'image/webp', 'image/gif'], true)
+            || $img->getMimeType() !== $info['mime']) {
+            return redirect()->back()->with('error', 'La foto debe ser JPG, PNG, WebP o GIF');
+        }
+
+        if (!$img->hasMoved()) {
             $newName = $img->getRandomName();
             $img->move(FCPATH . 'upload/avatars', $newName);
 

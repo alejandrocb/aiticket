@@ -2,6 +2,7 @@
 
 namespace App\Controllers;
 
+use App\Libraries\Adjuntos;
 use App\Models\NotificationModel;
 use App\Models\TicketModel;
 use App\Models\EstadosTicketModel;
@@ -17,7 +18,6 @@ class TicketMovimientos extends ResourceController
 
     public function create()
     {
-        $mediaFiles = [];
         $ticketId = $this->request->getPost('ticket_id');
         $ticketModel = new TicketModel();
         $ticket = $ticketModel->find($ticketId);
@@ -26,42 +26,7 @@ class TicketMovimientos extends ResourceController
             return redirect()->back()->with('errors', 'Ticket no encontrado');
         }
 
-        $uploadedFiles = $this->request->getFiles();
-        
-        if (!empty($uploadedFiles) && isset($uploadedFiles['media'])) {
-            $ticketDir = FCPATH . 'upload/tickets/' . $ticketId;
-            $thumbDir = $ticketDir . '/thumbnails';
-
-            foreach ($uploadedFiles['media'] as $file) {
-                if ($file->isValid() && !$file->hasMoved()) {
-                    $newName = $file->getRandomName();
-                    
-                    if (!is_dir($ticketDir)) mkdir($ticketDir, 0777, true);
-                    if (!is_dir($thumbDir)) mkdir($thumbDir, 0777, true);
-
-                    $file->move($ticketDir, $newName);
-                    
-                    $fileType = $file->getClientMimeType();
-                    $isImage = strpos($fileType, 'image/') === 0;
-                    
-                    if ($isImage) {
-                        try {
-                            \Config\Services::image()
-                                ->withFile($ticketDir . '/' . $newName)
-                                ->fit(100, 100, 'center')
-                                ->save($thumbDir . '/' . $newName);
-                        } catch (\Exception $e) {
-                            log_message('error', 'Fallo al generar thumbnail en movimiento: ' . $e->getMessage());
-                        }
-                    }
-                    
-                    $mediaFiles[] = [
-                        'filename' => $ticketId . '/' . $newName,
-                        'type' => $isImage ? 'image' : 'video'
-                    ];
-                }
-            }
-        }
+        $mediaFiles = Adjuntos::guardar($this->request->getFiles()['media'] ?? null, (int) $ticketId);
 
         $nuevoEstado = $this->request->getPost('estado_ticket_id');
         $nuevoResponsable = $this->request->getPost('responsable_id');

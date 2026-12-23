@@ -2,6 +2,7 @@
 
 namespace App\Controllers;
 
+use App\Libraries\Adjuntos;
 use App\Models\TicketModel;
 use App\Models\ClienteModel;
 use App\Models\TiposticketModel;
@@ -254,45 +255,8 @@ class Tickets extends Controller
         $ticketId = $ticketModel->insert($data);
 
         // 3. Procesar Multimedia (opcional)
-        $mediaFiles = [];
-        $uploadedFiles = $this->request->getFiles();
-        
         if ($ticketId) {
-            $ticketDir = FCPATH . 'upload/tickets/' . $ticketId;
-            $thumbDir = $ticketDir . '/thumbnails';
-
-            if ($uploadedFiles && isset($uploadedFiles['media'])) {
-                foreach ($uploadedFiles['media'] as $file) {
-                    if ($file->isValid() && !$file->hasMoved()) {
-                        $newName = $file->getRandomName();
-                        
-                        if (!is_dir($ticketDir)) mkdir($ticketDir, 0777, true);
-                        if (!is_dir($thumbDir)) mkdir($thumbDir, 0777, true);
-
-                        $file->move($ticketDir, $newName);
-                        
-                        $fileType = $file->getClientMimeType();
-                        $isImage = strpos($fileType, 'image/') === 0;
-                        
-                        if ($isImage) {
-                            try {
-                                \Config\Services::image()
-                                    ->withFile($ticketDir . '/' . $newName)
-                                    ->fit(100, 100, 'center')
-                                    ->save($thumbDir . '/' . $newName);
-                            } catch (\Exception $e) {
-                                log_message('error', 'Fallo al generar thumbnail: ' . $e->getMessage());
-                            }
-                        }
-                        
-                        // Guardamos la ruta relativa incluyendo el ID del ticket
-                        $mediaFiles[] = [
-                            'filename' => $ticketId . '/' . $newName,
-                            'type' => $isImage ? 'image' : 'video'
-                        ];
-                    }
-                }
-            }
+            $mediaFiles = Adjuntos::guardar($this->request->getFiles()['media'] ?? null, (int) $ticketId);
 
             // Guardar media en el ticket también
             if (!empty($mediaFiles)) {
@@ -372,42 +336,7 @@ class Tickets extends Controller
         $ticketModel->update($id, $data);
 
         // --- Procesar Archivos (NUEVO: Soporte para imágenes en edición) ---
-        $mediaFiles = [];
-        $uploadedFiles = $this->request->getFiles();
-        if ($uploadedFiles && isset($uploadedFiles['media'])) {
-            $ticketDir = FCPATH . 'upload/tickets/' . $id;
-            $thumbDir = $ticketDir . '/thumbnails';
-
-            foreach ($uploadedFiles['media'] as $file) {
-                if ($file->isValid() && !$file->hasMoved()) {
-                    $newName = $file->getRandomName();
-                    
-                    if (!is_dir($ticketDir)) mkdir($ticketDir, 0777, true);
-                    if (!is_dir($thumbDir)) mkdir($thumbDir, 0777, true);
-
-                    $file->move($ticketDir, $newName);
-                    
-                    $fileType = $file->getClientMimeType();
-                    $isImage = strpos($fileType, 'image/') === 0;
-                    
-                    if ($isImage) {
-                        try {
-                            \Config\Services::image()
-                                ->withFile($ticketDir . '/' . $newName)
-                                ->fit(100, 100, 'center')
-                                ->save($thumbDir . '/' . $newName);
-                        } catch (\Exception $e) {
-                            log_message('error', 'Fallo al generar thumbnail: ' . $e->getMessage());
-                        }
-                    }
-                    
-                    $mediaFiles[] = [
-                        'filename' => $id . '/' . $newName, 
-                        'type' => $isImage ? 'image' : 'video'
-                    ];
-                }
-            }
-        }
+        $mediaFiles = Adjuntos::guardar($this->request->getFiles()['media'] ?? null, (int) $id);
 
         // Si hay archivos, crear un movimiento para ellos
         if (!empty($mediaFiles)) {

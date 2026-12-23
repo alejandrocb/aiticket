@@ -105,7 +105,7 @@
                                         : base_url('upload/tickets/' . $dirName . '/thumbnails/' . $baseName);
                                 ?>
                                 <a href="<?= $filePath ?>" target="_blank" class="block group relative">
-                                    <img src="<?= $thumbPath ?>" alt="Adjunto" class="h-20 w-20 object-cover rounded-lg border border-slate-200 dark:border-slate-700 shadow-sm transition-transform group-hover:scale-105">
+                                    <img src="<?= $thumbPath ?>" onerror="this.onerror=null;this.src='<?= $filePath ?>'" alt="Adjunto" class="h-20 w-20 object-cover rounded-lg border border-slate-200 dark:border-slate-700 shadow-sm transition-transform group-hover:scale-105">
                                     <div class="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 rounded-lg flex items-center justify-center transition-opacity text-white">
                                         <span class="material-symbols-outlined text-[18px]">zoom_in</span>
                                     </div>
@@ -172,7 +172,7 @@
                                                             : base_url('upload/tickets/' . $dirName . '/thumbnails/' . $baseName);
                                                     ?>
                                                     <a href="<?= $filePath ?>" target="_blank" class="block group relative">
-                                                        <img src="<?= $thumbPath ?>" alt="Adjunto" class="h-16 w-16 object-cover rounded border border-slate-200 dark:border-slate-700 shadow-xs transition-transform group-hover:scale-105">
+                                                        <img src="<?= $thumbPath ?>" onerror="this.onerror=null;this.src='<?= $filePath ?>'" alt="Adjunto" class="h-16 w-16 object-cover rounded border border-slate-200 dark:border-slate-700 shadow-xs transition-transform group-hover:scale-105">
                                                         <div class="absolute inset-0 bg-black/10 opacity-0 group-hover:opacity-100 rounded flex items-center justify-center transition-opacity text-white">
                                                             <span class="material-symbols-outlined text-[16px]">visibility</span>
                                                         </div>

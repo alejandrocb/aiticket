@@ -52,6 +52,9 @@ $routes->group('', ['filter' => 'auth'], function($routes) {
     $routes->get('tickets/informe/(:num)', 'Tickets::informe/$1');
     $routes->get('tickets/cerrar/(:num)', 'Tickets::close/$1');
 
+    // Adjuntos: misma dirección de siempre, pero ahora con sesión
+    $routes->get('upload/tickets/(:any)', 'Adjuntos::ver/$1');
+
     // Rutas personalizadas para Tickets Recurrentes
     $routes->get('recurrentes', 'TicketsRecurrentes::index');
     $routes->get('recurrentes/crear', 'TicketsRecurrentes::create');
@@ -92,6 +95,8 @@ $routes->group('api', function($routes) {
     $routes->post('tickets/update', 'Api::updateTicket');
     $routes->get('tickets/detail/(:num)', 'Api::getTicket/$1');
     $routes->post('tickets/movements/add', 'Api::addMovement');
+    $routes->post('tickets/(:num)/media', 'Api::addMedia/$1');
+    $routes->get('tickets/(:num)/media/(:segment)', 'Api::getMedia/$1/$2');
     
     $routes->get('metadata', 'Api::metadata');
 });
