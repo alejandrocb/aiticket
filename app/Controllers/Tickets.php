@@ -248,6 +248,10 @@ class Tickets extends Controller
         if ($errorPlanificacion) {
             return redirect()->back()->withInput()->with('errors', $errorPlanificacion);
         }
+        $errorAdjuntos = Adjuntos::error($this->request->getFiles()['media'] ?? null);
+        if ($errorAdjuntos) {
+            return redirect()->back()->withInput()->with('errors', $errorAdjuntos);
+        }
         $data += $planificacion;
         $textoPlanificacion = TicketModel::textoPlanificacion($data);
 
@@ -310,6 +314,11 @@ class Tickets extends Controller
         [$planificacion, $errorPlanificacion] = $this->leerPlanificacion();
         if ($errorPlanificacion) {
             return redirect()->back()->withInput()->with('errors', $errorPlanificacion);
+        }
+
+        $errorAdjuntos = Adjuntos::error($this->request->getFiles()['media'] ?? null);
+        if ($errorAdjuntos) {
+            return redirect()->back()->withInput()->with('errors', $errorAdjuntos);
         }
 
         $data = [

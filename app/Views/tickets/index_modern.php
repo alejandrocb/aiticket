@@ -474,7 +474,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 img.className = 'max-w-full max-h-full object-contain rounded-lg shadow-2xl';
                 slide.appendChild(img);
             } else {
-                const video = document.createElement('video');
+                const video = document.createElement(item.type === 'audio' ? 'audio' : 'video');
                 video.src = filePath;
                 video.controls = true;
                 video.className = 'max-w-full max-h-full rounded-lg shadow-2xl';

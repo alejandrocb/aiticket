@@ -49,8 +49,8 @@
                                             </a>
                                         <?php else: ?>
                                             <a href="<?= base_url('upload/tickets/' . $item['filename']) ?>" target="_blank" class="flex flex-col items-center justify-center h-14 w-14 bg-gray-50 dark:bg-gray-800 rounded border border-gray-200 dark:border-gray-700 text-gray-400 hover:text-primary transition-colors">
-                                                <span class="material-symbols-outlined text-[20px]">movie</span>
-                                                <span class="text-[8px] uppercase font-bold tracking-tighter">Video</span>
+                                                <span class="material-symbols-outlined text-[20px]"><?= ($item['type'] ?? '') === 'audio' ? 'music_note' : 'movie' ?></span>
+                                                <span class="text-[8px] uppercase font-bold tracking-tighter"><?= ($item['type'] ?? '') === 'audio' ? 'Audio' : 'Vídeo' ?></span>
                                             </a>
                                         <?php endif; ?>
                                     <?php endforeach; ?>

@@ -25,7 +25,48 @@ class Adjuntos
         'mp4'  => 'video/mp4',
         'webm' => 'video/webm',
         'mov'  => 'video/quicktime',
+        'mp3'  => 'audio/mpeg',
+        'm4a'  => 'audio/mp4',
+        'ogg'  => 'audio/ogg',
+        'wav'  => 'audio/wav',
+        'aac'  => 'audio/aac',
+        'flac' => 'audio/flac',
         'pdf'  => 'application/pdf',
+    ];
+
+    /**
+     * Lo único que se puede subir: tipo real del fichero, leído de su
+     * contenido, y la extensión con la que se guarda. SVG queda fuera a
+     * propósito porque puede llevar código.
+     */
+    private const PERMITIDOS = [
+        'image/jpeg'        => 'jpg',
+        'image/png'         => 'png',
+        'image/webp'        => 'webp',
+        'image/gif'         => 'gif',
+        'image/bmp'         => 'bmp',
+        'image/x-ms-bmp'    => 'bmp',
+        'image/heic'        => 'heic',
+        'image/heif'        => 'heif',
+        'video/mp4'         => 'mp4',
+        'video/x-m4v'       => 'mp4',
+        'video/quicktime'   => 'mov',
+        'video/webm'        => 'webm',
+        'video/3gpp'        => '3gp',
+        'video/x-msvideo'   => 'avi',
+        'video/x-matroska'  => 'mkv',
+        'audio/mpeg'        => 'mp3',
+        'audio/mp4'         => 'm4a',
+        'audio/x-m4a'       => 'm4a',
+        'audio/ogg'         => 'ogg',
+        'application/ogg'   => 'ogg',
+        'audio/wav'         => 'wav',
+        'audio/x-wav'       => 'wav',
+        'audio/aac'         => 'aac',
+        'audio/x-hx-aac-adts' => 'aac',
+        'audio/flac'        => 'flac',
+        'audio/x-flac'      => 'flac',
+        'audio/amr'         => 'amr',
     ];
 
     /** Por encima de esto, abrir la imagen con GD agotaría la memoria. */
@@ -34,6 +75,55 @@ class Adjuntos
     public static function carpeta(): string
     {
         return FCPATH . 'upload/tickets/';
+    }
+
+    /**
+     * Comprueba los ficheros antes de guardar nada. Devuelve el mensaje de
+     * error, o null si se pueden guardar todos.
+     *
+     * @param UploadedFile[]|UploadedFile|null $ficheros
+     */
+    public static function error($ficheros): ?string
+    {
+        foreach (self::lista($ficheros) as $fichero) {
+            // El navegador envía un hueco vacío cuando no se adjunta nada.
+            if ($fichero->getError() === UPLOAD_ERR_NO_FILE) {
+                continue;
+            }
+
+            $nombre = $fichero->getClientName();
+
+            if (in_array($fichero->getError(), [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true)) {
+                return "«{$nombre}» es demasiado grande: el máximo son 64 MB.";
+            }
+
+            if (! $fichero->isValid()) {
+                return "«{$nombre}» no se ha podido subir. Inténtalo de nuevo.";
+            }
+
+            if (! isset(self::PERMITIDOS[self::tipoReal($fichero)])) {
+                return "«{$nombre}» no se puede adjuntar: solo se admiten imágenes, vídeos y audios.";
+            }
+        }
+
+        return null;
+    }
+
+    private static function tipoReal(UploadedFile $fichero): string
+    {
+        $tipo = $fichero->getMimeType();
+
+        // Un MP3 sin etiquetas ID3 no siempre se reconoce: se mira si empieza
+        // por la marca de una trama MPEG de audio, capa III.
+        if ($tipo === 'application/octet-stream' && strtolower($fichero->getClientExtension()) === 'mp3') {
+            $inicio = (string) file_get_contents($fichero->getTempName(), false, null, 0, 2);
+
+            if (strlen($inicio) === 2 && $inicio[0] === "\xFF" && (ord($inicio[1]) & 0xE6) === 0xE2) {
+                return 'audio/mpeg';
+            }
+        }
+
+        return $tipo;
     }
 
     /**
@@ -55,12 +145,19 @@ class Adjuntos
                 continue;
             }
 
+            // Segunda barrera, por si alguien llama sin pasar por error().
+            $tipo = self::tipoReal($fichero);
+            if (! isset(self::PERMITIDOS[$tipo])) {
+                continue;
+            }
+
             if (! is_dir($carpeta . '/thumbnails')) {
                 mkdir($carpeta . '/thumbnails', 0775, true);
             }
 
-            $esImagen = str_starts_with($fichero->getMimeType(), 'image/');
-            $nombre   = $fichero->getRandomName();
+            $clase    = $tipo === 'application/ogg' ? 'audio' : strstr($tipo, '/', true);
+            $esImagen = $clase === 'image';
+            $nombre   = time() . '_' . bin2hex(random_bytes(10)) . '.' . self::PERMITIDOS[$tipo];
             $fichero->move($carpeta, $nombre);
 
             if ($esImagen) {
@@ -70,7 +167,7 @@ class Adjuntos
 
             $guardados[] = [
                 'filename' => $ticketId . '/' . $nombre,
-                'type'     => $esImagen ? 'image' : 'video',
+                'type'     => $clase,
             ];
         }
 

@@ -26,6 +26,11 @@ class TicketMovimientos extends ResourceController
             return redirect()->back()->with('errors', 'Ticket no encontrado');
         }
 
+        $errorAdjuntos = Adjuntos::error($this->request->getFiles()['media'] ?? null);
+        if ($errorAdjuntos) {
+            return redirect()->back()->withInput()->with('errors', $errorAdjuntos);
+        }
+
         $mediaFiles = Adjuntos::guardar($this->request->getFiles()['media'] ?? null, (int) $ticketId);
 
         $nuevoEstado = $this->request->getPost('estado_ticket_id');

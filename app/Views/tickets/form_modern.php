@@ -145,9 +145,9 @@
                         <div class="flex flex-col items-center justify-center pt-5 pb-6">
                             <span class="material-symbols-outlined text-gray-500 dark:text-gray-400 text-3xl mb-2">cloud_upload</span>
                             <p class="mb-2 text-sm text-gray-500 dark:text-gray-400"><span class="font-semibold">Haga clic para subir</span> o arrastre y suelte</p>
-                            <p class="text-xs text-gray-500 dark:text-gray-400">Imágenes o Videos</p>
+                            <p class="text-xs text-gray-500 dark:text-gray-400">Imágenes, vídeos o audios (máx. 64 MB)</p>
                         </div>
-                        <input id="dropzone-file" name="media[]" type="file" class="hidden" multiple />
+                        <input id="dropzone-file" name="media[]" type="file" accept="image/*,video/*,audio/*" class="hidden" multiple />
                     </label>
                 </div>
                 <!-- Preview Container (Optional, basic JS would be needed for preview) -->

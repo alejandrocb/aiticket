@@ -1,6 +1,10 @@
 <!-- tickets/detail_modern.php -->
 <div class="flex-1 overflow-y-auto no-scrollbar pb-24 bg-background-light dark:bg-background-dark">
     <div class="p-5 flex flex-col gap-4">
+        <?php if (is_string(session('errors'))): ?>
+            <p role="alert" class="rounded-lg border border-red-200 dark:border-red-800 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300 text-sm font-medium p-4"><?= esc(session('errors')) ?></p>
+        <?php endif; ?>
+
         <!-- Header Section -->
         <div class="flex flex-col gap-2">
             <div class="flex items-center gap-2 mb-1">
@@ -112,8 +116,8 @@
                                 </a>
                             <?php else: ?>
                                 <a href="<?= base_url('upload/tickets/' . $item['filename']) ?>" target="_blank" class="flex flex-col items-center justify-center h-20 w-20 bg-slate-100 dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-500 hover:text-primary transition-colors">
-                                    <span class="material-symbols-outlined text-[30px]">videocam</span>
-                                    <span class="text-[10px] uppercase font-bold">Video</span>
+                                    <span class="material-symbols-outlined text-[30px]"><?= ($item['type'] ?? '') === 'audio' ? 'music_note' : 'videocam' ?></span>
+                                    <span class="text-[10px] uppercase font-bold"><?= ($item['type'] ?? '') === 'audio' ? 'Audio' : 'Vídeo' ?></span>
                                 </a>
                             <?php endif; ?>
                         <?php endforeach; ?>
@@ -179,8 +183,8 @@
                                                     </a>
                                                 <?php else: ?>
                                                     <a href="<?= base_url('upload/tickets/' . $item['filename']) ?>" target="_blank" class="flex flex-col items-center justify-center h-16 w-16 bg-slate-50 dark:bg-slate-900 rounded border border-slate-200 dark:border-slate-700 text-slate-400 hover:text-primary transition-colors">
-                                                        <span class="material-symbols-outlined text-[24px]">movie</span>
-                                                        <span class="text-[8px] uppercase font-bold tracking-tighter">Video</span>
+                                                        <span class="material-symbols-outlined text-[24px]"><?= ($item['type'] ?? '') === 'audio' ? 'music_note' : 'movie' ?></span>
+                                                        <span class="text-[8px] uppercase font-bold tracking-tighter"><?= ($item['type'] ?? '') === 'audio' ? 'Audio' : 'Vídeo' ?></span>
                                                     </a>
                                                 <?php endif; ?>
                                             <?php endforeach; ?>
@@ -241,7 +245,7 @@
                 </div>
             </div>
 
-            <textarea name="descripcion" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#1c2127] text-slate-900 dark:text-white min-h-[100px] p-3 text-sm focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-colors" placeholder="Escribe tu respuesta o comentario aquí... (Opcional si cambias estado/responsable)"></textarea>
+            <textarea name="descripcion" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#1c2127] text-slate-900 dark:text-white min-h-[100px] p-3 text-sm focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-colors" placeholder="Escribe tu respuesta o comentario aquí... (Opcional si cambias estado/responsable)"><?= esc(old('descripcion', '', false)) ?></textarea>
             
                 <div class="flex flex-col gap-2">
                     <label class="text-[#111418] dark:text-white text-base font-medium leading-normal">Adjuntos</label>
@@ -250,9 +254,9 @@
                             <div class="flex flex-col items-center justify-center pt-5 pb-6">
                                 <span class="material-symbols-outlined text-gray-500 dark:text-gray-400 text-3xl mb-2">cloud_upload</span>
                                 <p class="mb-2 text-sm text-gray-500 dark:text-gray-400"><span class="font-semibold">Haga clic para subir</span> o arrastre y suelte</p>
-                                <p class="text-xs text-gray-500 dark:text-gray-400">Imágenes o Videos</p>
+                                <p class="text-xs text-gray-500 dark:text-gray-400">Imágenes, vídeos o audios (máx. 64 MB)</p>
                             </div>
-                            <input id="detail-dropzone-file" name="media[]" type="file" class="hidden" multiple />
+                            <input id="detail-dropzone-file" name="media[]" type="file" accept="image/*,video/*,audio/*" class="hidden" multiple />
                         </label>
                     </div>
                     <!-- Contenedor de Previsualización -->
