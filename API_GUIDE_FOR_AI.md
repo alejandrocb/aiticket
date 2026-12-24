@@ -55,12 +55,30 @@ curl -H "X-API-KEY: $AITICKET_API_KEY" https://{dominio}/api/me
 |---|---|
 | 200 | Correcto **o** error: mira `status` |
 | 201 | Imágenes guardadas |
-| 400 | Actualización sin ningún campo válido, o imágenes rechazadas (apartado 6) |
+| 400 | Actualización sin ningún campo válido, `limit`, `before_id` o `Idempotency-Key` no válidos, o imágenes rechazadas (apartado 6) |
 | 401 | Falta la clave, no es válida, ha caducado o está anulada |
 | 403 | La clave es de solo lectura, o el cliente o el escenario no están a su alcance |
+| 409 | `Idempotency-Key` ya usada con otros datos |
 | 413, 415 | Imágenes rechazadas (apartado 6) |
 | 404 | La ruta no existe; en imágenes, no existe el ticket o el fichero |
 | 500 | JSON mal formado o fallo interno |
+
+### Reintentar sin duplicar
+
+Las cuatro rutas que crean algo (`/clientes/create`, `/tickets/create`, `/tickets/movements/add` y `/tickets/{id}/media`) admiten la cabecera opcional `Idempotency-Key`. Genera un UUID por operación, guárdalo **antes** de enviar y, si no llega respuesta o llega un 5xx, repite la misma petición con el mismo valor:
+
+```bash
+curl -H "X-API-KEY: $AITICKET_API_KEY" -H "Content-Type: application/json" \
+  -H "Idempotency-Key: 5f0c1c1e-6b0e-4a57-9f0e-2f1f5a3f9c11" \
+  -d '{"cliente_id":1,"tipo_ticket_id":1,"prioridad_ticket_id":2,"descripcion":"Revisar el equipo de sonido"}' \
+  https://{dominio}/api/tickets/create
+```
+
+- Si ya se había guardado, recibes la respuesta original con la cabecera `Idempotency-Replayed: true` y no se crea nada.
+- Si la operación falló, no queda registrada: corrige los datos y usa el mismo valor.
+- El mismo valor con datos distintos da 409.
+- Admite de 8 a 100 letras, números o `.` `_` `:` `-`. Cada clave de API tiene los suyos, y no caducan.
+- `/tickets/update` no la usa: repetir la misma actualización deja el ticket igual.
 
 ### Fechas y números
 
@@ -77,7 +95,7 @@ curl -H "X-API-KEY: $AITICKET_API_KEY" https://{dominio}/api/me
 | GET | `/metadata` | Estados, tipos y prioridades |
 | GET | `/clientes/list` | Listar clientes |
 | POST | `/clientes/create` | Crear un cliente |
-| GET | `/tickets/list` | Los 100 tickets más recientes |
+| GET | `/tickets/list` | Listar tickets, de 100 en 100 |
 | GET | `/tickets/detail/{id}` | Un ticket con sus movimientos |
 | POST | `/tickets/create` | Crear un ticket |
 | POST | `/tickets/update` | Modificar un ticket |
@@ -113,11 +131,18 @@ Devuelve los clientes de tus escenarios: `id`, `nombre`, `email`, `telefono`, `d
 
 ### GET /tickets/list
 
-Los 100 tickets más recientes de tus escenarios, del más nuevo al más antiguo, con `cliente_nombre` y `estado_nombre`. No admite filtros ni paginación.
+Tickets de tus escenarios, del más nuevo al más antiguo, con `cliente_nombre` y `estado_nombre`. Sin parámetros devuelve los 100 más recientes.
+
+| Parámetro | Notas |
+|---|---|
+| `limit` | De 1 a 100. Por defecto, 100 |
+| `before_id` | Solo los tickets con un ID menor que este |
+
+Junto a `data` llega `next_before_id`. Para recorrerlos todos, repite la petición con `?before_id={next_before_id}` hasta que valga `null`. No admite otros filtros.
 
 ### GET /tickets/detail/{id}
 
-El ticket completo y su lista `movimientos`, del más reciente al más antiguo. Sirve para cualquier ticket, aunque no esté entre los 100 últimos.
+El ticket completo y su lista `movimientos`, del más reciente al más antiguo. Sirve para cualquier ticket, por antiguo que sea.
 
 ### POST /tickets/create
 
@@ -248,7 +273,7 @@ Los enlaces `https://{dominio}/upload/tickets/...` no funcionan con la clave: ex
 
 ## 7. Recomendaciones
 
-- **No repitas una escritura a ciegas.** La API no detecta duplicados. Si una creación falla por tiempo agotado o con un error 5xx, comprueba en `/tickets/list` o `/tickets/detail/{id}` si llegó a guardarse antes de reintentar.
+- **Envía siempre `Idempotency-Key` al crear** (apartado 1). Sin ella, la API no detecta duplicados: tras un fallo tendrías que comprobar a mano si llegó a guardarse.
 - **Avisos:** lo que se crea o cambia por la API no envía notificaciones a los usuarios.
 - **Usuarios:** no hay ruta para listarlos. Si vas a asignar responsables, pide al administrador sus ID.
 - **Una clave por aplicación:** así se puede anular una sin afectar a las demás.

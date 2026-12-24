@@ -122,6 +122,79 @@ class Api extends Controller
         return is_array($data) ? $data : [];
     }
 
+    /**
+     * Ejecuta una creación una sola vez por `Idempotency-Key`.
+     *
+     * La reserva de la referencia y lo que se crea van en la misma transacción,
+     * y una petición simultánea con la misma referencia espera a que termine la
+     * primera. Si la creación falla no queda reserva: se puede corregir y
+     * repetir con la misma referencia. Sin la cabecera no cambia nada.
+     */
+    private function sinDuplicar(string $operacion, array $datos, \Closure $crear): ResponseInterface
+    {
+        if (! $this->request->hasHeader('Idempotency-Key')) {
+            return $crear();
+        }
+
+        $referencia = $this->request->getHeaderLine('Idempotency-Key');
+        if (! preg_match('/^[A-Za-z0-9._:-]{8,100}$/D', $referencia)) {
+            return $this->fallo(400, 'Idempotency-Key must be 8 to 100 letters, digits or . _ : -');
+        }
+
+        ksort($datos);
+        $huella = hash('sha256', $operacion . "\n" . json_encode($datos, JSON_THROW_ON_ERROR));
+        $fila   = ['clave_id' => (int) ($this->clave['id'] ?? 0), 'referencia' => $referencia];
+        $db     = \Config\Database::connect();
+
+        $db->transBegin();
+        try {
+            $db->query(
+                'INSERT INTO api_peticiones (clave_id, referencia, huella, creada_at) VALUES (?, ?, ?, ?)
+                 ON DUPLICATE KEY UPDATE clave_id = clave_id',
+                [$fila['clave_id'], $referencia, $huella, date('Y-m-d H:i:s')]
+            );
+            $previa = $db->query(
+                'SELECT huella, codigo, respuesta FROM api_peticiones WHERE clave_id = ? AND referencia = ? FOR UPDATE',
+                array_values($fila)
+            )->getRowArray();
+
+            if (! hash_equals($previa['huella'], $huella)) {
+                $db->transRollback();
+
+                return $this->fallo(409, 'Idempotency-Key was already used with different data');
+            }
+
+            if ($previa['respuesta'] !== null) {
+                $db->transRollback();
+
+                return $this->response->setStatusCode((int) $previa['codigo'])
+                                      ->setHeader('Idempotency-Replayed', 'true')
+                                      ->setJSON($previa['respuesta']);
+            }
+
+            $respuesta = $crear();
+            $cuerpo    = (string) $respuesta->getJSON();
+
+            if ((json_decode($cuerpo, true)['status'] ?? '') !== 'success') {
+                $db->transRollback();
+
+                return $respuesta;
+            }
+
+            $db->table('api_peticiones')->where($fila)->update(['codigo' => $respuesta->getStatusCode(), 'respuesta' => $cuerpo]);
+
+            if (! $db->transStatus() || ! $db->transCommit()) {
+                throw new \RuntimeException('API: no se pudo confirmar la transacción');
+            }
+
+            return $respuesta;
+        } catch (\Throwable $e) {
+            $db->transRollback();
+
+            throw $e;
+        }
+    }
+
     // --- CLIENTES ---
 
     public function listClients()
@@ -139,6 +212,12 @@ class Api extends Controller
     public function createClient()
     {
         $data = $this->getJsonInput();
+
+        return $this->sinDuplicar('createClient', $data, fn () => $this->guardarCliente($data));
+    }
+
+    private function guardarCliente(array $data): ResponseInterface
+    {
         $model = new ClienteModel();
 
         if ($this->clave !== null) {
@@ -157,8 +236,22 @@ class Api extends Controller
 
     // --- TICKETS ---
 
+    /**
+     * Del más nuevo al más antiguo. Se pagina por ID y no por número de página
+     * para que los tickets que entren mientras tanto no descoloquen el resto.
+     */
     public function listTickets()
     {
+        $limite = self::id($this->request->getGet('limit') ?? 100);
+        $antes  = $this->request->getGet('before_id');
+
+        if (! $limite || $limite > 100) {
+            return $this->fallo(400, 'limit must be between 1 and 100');
+        }
+        if ($antes !== null && ! self::id($antes)) {
+            return $this->fallo(400, 'before_id must be a ticket ID');
+        }
+
         // We use raw model to bypass session filters if we want "ALL" tickets
         $model = new TicketModel();
         
@@ -166,19 +259,36 @@ class Api extends Controller
             $model->whereIn('tickets.escenario_id', $this->clave['escenarios'] ?: [0]);
         }
 
+        if ($antes !== null) {
+            $model->where('tickets.id <', self::id($antes));
+        }
+
         // Custom query to get readable names without session restriction
         $tickets = $model->select('tickets.*, clientes.nombre as cliente_nombre, estados_ticket.nombre as estado_nombre')
                          ->join('clientes', 'clientes.id = tickets.cliente_id', 'left')
                          ->join('estados_ticket', 'estados_ticket.id = tickets.estado_ticket_id', 'left')
-                         ->orderBy('id', 'DESC')
-                         ->findAll(100); // Limit 100 for sanity
+                         ->orderBy('tickets.id', 'DESC')
+                         ->findAll($limite + 1); // Uno de más, para saber si quedan
 
-        return $this->response->setJSON(['status' => 'success', 'data' => $tickets]);
+        $quedan  = count($tickets) > $limite;
+        $tickets = array_slice($tickets, 0, $limite);
+
+        return $this->response->setJSON([
+            'status'         => 'success',
+            'data'           => $tickets,
+            'next_before_id' => $quedan ? end($tickets)['id'] : null,
+        ]);
     }
 
     public function createTicket()
     {
         $data = $this->getJsonInput();
+
+        return $this->sinDuplicar('createTicket', $data, fn () => $this->guardarTicket($data));
+    }
+
+    private function guardarTicket(array $data): ResponseInterface
+    {
         $model = new TicketModel();
 
         if ($this->clave !== null) {
@@ -263,6 +373,12 @@ class Api extends Controller
     public function addMovement()
     {
         $data = $this->getJsonInput();
+
+        return $this->sinDuplicar('addMovement', $data, fn () => $this->guardarMovimiento($data));
+    }
+
+    private function guardarMovimiento(array $data): ResponseInterface
+    {
         $model = new TicketMovimientoModel();
 
         if ($this->clave !== null) {
@@ -298,6 +414,21 @@ class Api extends Controller
      * en un movimiento nuevo, igual que al subirlas desde la web.
      */
     public function addMedia($id)
+    {
+        // Las imágenes cuentan por su contenido: el nombre temporal cambia en cada envío.
+        $huellas = array_map(
+            static fn ($f) => is_file($f->getTempName()) ? hash_file('sha256', $f->getTempName()) : null,
+            Adjuntos::lista($this->request->getFiles()['media'] ?? null)
+        );
+
+        return $this->sinDuplicar(
+            'addMedia/' . (int) $id,
+            ['post' => $this->request->getPost(), 'media' => $huellas],
+            fn () => $this->guardarMedia($id)
+        );
+    }
+
+    private function guardarMedia($id): ResponseInterface
     {
         $error = $this->fallo(...);
 
