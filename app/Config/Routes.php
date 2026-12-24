@@ -91,6 +91,7 @@ $routes->group('', ['filter' => 'admin'], function($routes) {
     $routes->get('claves-api', 'ClavesApi::index');
     $routes->post('claves-api', 'ClavesApi::store');
     $routes->post('claves-api/anular/(:num)', 'ClavesApi::anular/$1');
+    $routes->post('claves-api/eliminar/(:num)', 'ClavesApi::eliminar/$1');
 });
 
 // API Routes

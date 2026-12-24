@@ -8,7 +8,7 @@ use App\Models\TicketModel;
 use App\Models\UsuarioModel;
 use CodeIgniter\Controller;
 
-/** Alta y anulación de claves de la API. Solo para administradores. */
+/** Alta, anulación y borrado de claves de la API. Solo para administradores. */
 class ClavesApi extends Controller
 {
     public function index()
@@ -76,6 +76,15 @@ class ClavesApi extends Controller
         $modelo->where('anulada_at', null)->update((int) $id, ['anulada_at' => date('Y-m-d H:i:s')]);
 
         return redirect()->to('/claves-api')->with('success', 'Clave anulada. Ya no da acceso.');
+    }
+
+    public function eliminar($id)
+    {
+        if (! (new ApiClaveModel())->eliminar((int) $id)) {
+            return redirect()->to('/claves-api')->with('error', 'No se pudo eliminar la clave.');
+        }
+
+        return redirect()->to('/claves-api')->with('success', 'Clave eliminada. Ya no da acceso.');
     }
 
     private function pantalla(?string $claveNueva = null): string

@@ -119,6 +119,9 @@ $elegidos = array_filter((array) old('escenarios', [], false), 'is_string');
                                         <button type="submit" class="text-red-600 font-medium">Anular</button>
                                     </form>
                                 <?php endif; ?>
+                                <form action="<?= base_url('claves-api/eliminar/' . $clave['id']) ?>" method="POST" onsubmit="return confirm('Se borrará del listado y dejará de dar acceso. No se puede deshacer. ¿Eliminarla?');">
+                                    <button type="submit" class="text-red-600 font-medium">Eliminar</button>
+                                </form>
                             </td>
                         </tr>
                     <?php endforeach; ?>

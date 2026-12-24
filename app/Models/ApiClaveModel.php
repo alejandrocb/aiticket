@@ -42,6 +42,17 @@ class ApiClaveModel extends Model
         return $id && $this->db->transStatus() ? $clave : null;
     }
 
+    /** La quita del todo. Los tickets que creó no se tocan. */
+    public function eliminar(int $id): bool
+    {
+        $this->db->transStart();
+        $this->db->table('api_peticiones')->where('clave_id', $id)->delete();
+        $this->delete($id);
+        $this->db->transComplete();
+
+        return $this->db->transStatus();
+    }
+
     /** Clave en vigor, con sus escenarios en `escenarios`, o null. */
     public function vigente(string $clave): ?array
     {
