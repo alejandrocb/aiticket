@@ -108,4 +108,5 @@ $routes->group('api', function($routes) {
     
     $routes->get('metadata', 'Api::metadata');
     $routes->get('me', 'Api::me');
+    $routes->get('usuarios/list', 'Api::listUsers');
 });

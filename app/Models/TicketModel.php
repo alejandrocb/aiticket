@@ -39,6 +39,7 @@ class TicketModel extends Model
     protected $allowedFields = [
         'cliente_id',
         'usuario_id',
+        'ordenado_por_id',
         'tipo_ticket_id',
         'prioridad_ticket_id',
         'estado_ticket_id',

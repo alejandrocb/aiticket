@@ -571,6 +571,7 @@ class Tickets extends Controller
             'tipo_ticket_nombre' => $tipo['nombre'],
             'tipos_ticket' => $this->tiposticketModel->findAll(),
             'prioridad_ticket_nombre' => $prioridad['nombre'],
+            'ordenado_por_nombre' => $usuariosIndexados[$ticket['ordenado_por_id'] ?? 0]['nombre'] ?? null,
             'responsable_nombre' => $responsable['nombre'] ?? 'No asignado',
             'responsable_imagen' => $responsable['imagen'] ?? '',
             'responsables' => $usuarios,

@@ -116,6 +116,13 @@ class Api extends Controller
         return $data;
     }
 
+    private function activoEnEscenario(int $usuarioId, $escenarioId): bool
+    {
+        return \Config\Database::connect()->table('usuario_escenario')
+            ->where(['usuario_id' => $usuarioId, 'escenario_id' => $escenarioId, 'activo' => 1])
+            ->countAllResults() > 0;
+    }
+
     private function getJsonInput() {
         $data = $this->request->getJSON(true); // Return as array
 
@@ -292,11 +299,21 @@ class Api extends Controller
         $model = new TicketModel();
 
         if ($this->clave !== null) {
+            // La clave dice qué integración escribe; esto, qué persona lo ha pedido.
+            $ordenadoPor = self::id($data['ordenado_por_id'] ?? null);
+            if (! $ordenadoPor) {
+                return $this->fallo(400, 'ordenado_por_id is required: the person who ordered this ticket. See /usuarios/list');
+            }
+
             $data = $this->datosTicket($data + ['cliente_id' => null]);
             if ($data === null) {
                 return $this->fallo(403, 'cliente_id does not exist or this API key has no access to it');
             }
-            $data['usuario_id'] = $this->clave['usuario_id'];
+            if (! $this->activoEnEscenario($ordenadoPor, $data['escenario_id'])) {
+                return $this->fallo(400, 'ordenado_por_id is not an active user of that escenario. See /usuarios/list');
+            }
+            $data['usuario_id']      = $this->clave['usuario_id'];
+            $data['ordenado_por_id'] = $ordenadoPor;
         }
 
         // Defaults
@@ -530,6 +547,28 @@ class Api extends Controller
             'caduca_at'    => $this->clave['caduca_at'] ?? null,
             'escenarios'   => $escenarios->select('id, nombre')->findAll(),
         ]]);
+    }
+
+    /** Personas activas, con los escenarios de cada una. */
+    public function listUsers()
+    {
+        $consulta = \Config\Database::connect()->table('usuarios u')
+            ->select('u.id, u.nombre, ue.escenario_id')
+            ->join('usuario_escenario ue', 'ue.usuario_id = u.id')
+            ->where('ue.activo', 1)
+            ->orderBy('u.nombre')->orderBy('u.id')->orderBy('ue.escenario_id');
+
+        if ($this->clave !== null) {
+            $consulta->whereIn('ue.escenario_id', $this->clave['escenarios'] ?: [0]);
+        }
+
+        $usuarios = [];
+        foreach ($consulta->get()->getResultArray() as $fila) {
+            $usuarios[$fila['id']] ??= ['id' => $fila['id'], 'nombre' => $fila['nombre'], 'escenarios' => []];
+            $usuarios[$fila['id']]['escenarios'][] = $fila['escenario_id'];
+        }
+
+        return $this->response->setJSON(['status' => 'success', 'data' => array_values($usuarios)]);
     }
 
     // --- METADATA (Enums) ---

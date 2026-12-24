@@ -13,7 +13,7 @@
             <h1 class="text-slate-900 dark:text-white text-2xl font-bold leading-tight tracking-[-0.015em]"><?= $ticket['descripcion'] ?></h1> <!-- Assuming Description is title for now, or add a proper Title field -->
             <div class="flex items-center gap-2 text-slate-500 dark:text-slate-400 text-sm">
                 <span class="material-symbols-outlined text-[18px]">schedule</span>
-                <span>Creado el <?= $ticket['fecha_creacion'] ?></span>
+                <span>Creado el <?= $ticket['fecha_creacion'] ?><?= $ordenado_por_nombre ? ' · Ordenado por ' . esc($ordenado_por_nombre) : '' ?></span>
             </div>
         </div>
 
