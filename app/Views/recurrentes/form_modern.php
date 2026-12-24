@@ -15,7 +15,7 @@
                     <select class="w-full appearance-none rounded-lg border border-gray-300 dark:border-[#3b4754] bg-white dark:bg-[#1c2127] text-[#111418] dark:text-white h-14 px-4 pr-10 text-base font-normal focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-colors" name="cliente_id" required>
                         <option disabled="" selected="" value="">Seleccionar <?= etiqueta('cliente') ?></option>
                         <?php foreach ($clientes as $cliente): ?>
-                            <option value="<?= $cliente['id'] ?>" <?= (isset($ticket) && $ticket['cliente_id'] == $cliente['id']) ? 'selected' : '' ?>><?= $cliente['nombre'] ?></option>
+                            <option value="<?= $cliente['id'] ?>" <?= (isset($ticket) && $ticket['cliente_id'] == $cliente['id']) ? 'selected' : '' ?>><?= esc($cliente['nombre']) ?></option>
                         <?php endforeach; ?>
                     </select>
                     <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-[#9dabb9]">
@@ -31,7 +31,7 @@
                         <option value="">Asignar a...</option>
                         <?php foreach ($usuarios as $usuario): ?>
                              <?php if (in_array($usuario['rol_id'], [1, 2])): ?>
-                                <option value="<?= $usuario['id'] ?>" <?= (isset($ticket) && $ticket['responsable_id'] == $usuario['id']) ? 'selected' : '' ?>><?= $usuario['nombre'] ?></option>
+                                <option value="<?= $usuario['id'] ?>" <?= (isset($ticket) && $ticket['responsable_id'] == $usuario['id']) ? 'selected' : '' ?>><?= esc($usuario['nombre']) ?></option>
                              <?php endif; ?>
                         <?php endforeach; ?>
                     </select>
@@ -67,7 +67,7 @@
 
                      <div class="flex flex-col gap-2" id="dia_mes_container">
                         <label class="text-[#111418] dark:text-white text-base font-medium leading-normal">Día del Mes</label>
-                        <input class="w-full h-12 rounded-lg border-gray-300 dark:border-[#3b4754] bg-white dark:bg-[#101922] text-[#111418] dark:text-white px-3" type="number" min="1" max="31" name="dia_mes" value="<?= isset($ticket) ? $ticket['dia_mes'] : '1' ?>"/>
+                        <input class="w-full h-12 rounded-lg border-gray-300 dark:border-[#3b4754] bg-white dark:bg-[#101922] text-[#111418] dark:text-white px-3" type="number" min="1" max="31" name="dia_mes" value="<?= isset($ticket) ? esc($ticket['dia_mes']) : '1' ?>"/>
                     </div>
                 </div>
             </div>
@@ -77,12 +77,12 @@
                 <div class="grid grid-cols-2 gap-2">
                      <select class="w-full h-12 rounded-lg border-gray-300 dark:border-[#3b4754] bg-white dark:bg-[#1c2127] text-[#111418] dark:text-white px-3" name="tipo_ticket_id" required>
                          <?php foreach ($tipos as $tipo): ?>
-                            <option value="<?= $tipo['id'] ?>" <?= (isset($ticket) && $ticket['tipo_ticket_id'] == $tipo['id']) ? 'selected' : '' ?>><?= $tipo['nombre'] ?></option>
+                            <option value="<?= $tipo['id'] ?>" <?= (isset($ticket) && $ticket['tipo_ticket_id'] == $tipo['id']) ? 'selected' : '' ?>><?= esc($tipo['nombre']) ?></option>
                         <?php endforeach; ?>
                     </select>
                     <select class="w-full h-12 rounded-lg border-gray-300 dark:border-[#3b4754] bg-white dark:bg-[#1c2127] text-[#111418] dark:text-white px-3" name="prioridad_ticket_id" required>
                          <?php foreach ($prioridades as $prioridad): ?>
-                            <option value="<?= $prioridad['id'] ?>" <?= (isset($ticket) && $ticket['prioridad_ticket_id'] == $prioridad['id']) ? 'selected' : '' ?>><?= $prioridad['nombre'] ?></option>
+                            <option value="<?= $prioridad['id'] ?>" <?= (isset($ticket) && $ticket['prioridad_ticket_id'] == $prioridad['id']) ? 'selected' : '' ?>><?= esc($prioridad['nombre']) ?></option>
                         <?php endforeach; ?>
                     </select>
                     <!-- Default state usually 'New' for recurrences -->
@@ -92,7 +92,7 @@
 
             <div class="flex flex-col gap-2">
                 <label class="text-[#111418] dark:text-white text-base font-medium leading-normal">Asunto / Descripción</label>
-                <textarea class="w-full rounded-lg border border-gray-300 dark:border-[#3b4754] bg-white dark:bg-[#1c2127] text-[#111418] dark:text-white min-h-[100px] p-4 text-base font-normal placeholder:text-[#9dabb9] focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-colors resize-none" name="descripcion" placeholder="Descripción del ticket generado..."><?= isset($ticket) ? $ticket['descripcion'] : '' ?></textarea>
+                <textarea class="w-full rounded-lg border border-gray-300 dark:border-[#3b4754] bg-white dark:bg-[#1c2127] text-[#111418] dark:text-white min-h-[100px] p-4 text-base font-normal placeholder:text-[#9dabb9] focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-colors resize-none" name="descripcion" placeholder="Descripción del ticket generado..."><?= isset($ticket) ? esc($ticket['descripcion']) : '' ?></textarea>
             </div>
         </div>
 

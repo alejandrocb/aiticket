@@ -26,8 +26,8 @@
                          <div class="flex items-center gap-3">
                             <div class="bg-center bg-no-repeat bg-cover rounded-full h-10 w-10 ring-2 ring-gray-100 dark:ring-gray-700" style='background-image: url("https://ui-avatars.com/api/?name=<?= urlencode($cliente['nombre']) ?>&background=random");'></div>
                             <div>
-                                <h3 class="font-bold text-gray-900 dark:text-white leading-tight"><?= $cliente['nombre'] ?></h3>
-                                <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5"><?= $cliente['email'] ?></p>
+                                <h3 class="font-bold text-gray-900 dark:text-white leading-tight"><?= esc($cliente['nombre']) ?></h3>
+                                <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5"><?= esc($cliente['email']) ?></p>
                             </div>
                         </div>
                         <div class="flex gap-2">
@@ -40,11 +40,11 @@
                     <div class="mt-3 grid grid-cols-2 gap-2">
                         <div class="bg-gray-50 dark:bg-gray-800/50 rounded-lg p-2 flex items-center gap-2">
                             <span class="material-symbols-outlined text-gray-400 text-[18px]">call</span>
-                             <span class="text-xs font-medium text-gray-600 dark:text-gray-300"><?= $cliente['telefono'] ?: 'N/A' ?></span>
+                             <span class="text-xs font-medium text-gray-600 dark:text-gray-300"><?= esc($cliente['telefono'] ?: 'N/A') ?></span>
                         </div>
                         <div class="bg-gray-50 dark:bg-gray-800/50 rounded-lg p-2 flex items-center gap-2">
                             <span class="material-symbols-outlined text-gray-400 text-[18px]">location_on</span>
-                             <span class="text-xs font-medium text-gray-600 dark:text-gray-300 truncate"><?= $cliente['direccion'] ?: 'N/A' ?></span>
+                             <span class="text-xs font-medium text-gray-600 dark:text-gray-300 truncate"><?= esc($cliente['direccion'] ?: 'N/A') ?></span>
                         </div>
                     </div>
                 </div>

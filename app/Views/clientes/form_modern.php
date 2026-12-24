@@ -9,22 +9,22 @@
         <div class="flex flex-col gap-4">
             <div class="flex flex-col gap-2">
                 <label class="text-[#111418] dark:text-white text-base font-medium leading-normal">Nombre</label>
-                <input class="w-full rounded-lg border border-gray-300 dark:border-[#3b4754] bg-white dark:bg-[#1c2127] text-[#111418] dark:text-white h-14 px-4 text-base font-normal placeholder:text-[#9dabb9] focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-colors" type="text" name="nombre" value="<?= isset($cliente) ? $cliente['nombre'] : '' ?>" required placeholder="Ej. Acme Corp"/>
+                <input class="w-full rounded-lg border border-gray-300 dark:border-[#3b4754] bg-white dark:bg-[#1c2127] text-[#111418] dark:text-white h-14 px-4 text-base font-normal placeholder:text-[#9dabb9] focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-colors" type="text" name="nombre" value="<?= isset($cliente) ? esc($cliente['nombre']) : '' ?>" required placeholder="Ej. Acme Corp"/>
             </div>
 
             <div class="flex flex-col gap-2">
                 <label class="text-[#111418] dark:text-white text-base font-medium leading-normal">Correo Electrónico</label>
-                <input class="w-full rounded-lg border border-gray-300 dark:border-[#3b4754] bg-white dark:bg-[#1c2127] text-[#111418] dark:text-white h-14 px-4 text-base font-normal placeholder:text-[#9dabb9] focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-colors" type="email" name="email" value="<?= isset($cliente) ? $cliente['email'] : '' ?>" required placeholder="contacto@empresa.com"/>
+                <input class="w-full rounded-lg border border-gray-300 dark:border-[#3b4754] bg-white dark:bg-[#1c2127] text-[#111418] dark:text-white h-14 px-4 text-base font-normal placeholder:text-[#9dabb9] focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-colors" type="email" name="email" value="<?= isset($cliente) ? esc($cliente['email']) : '' ?>" required placeholder="contacto@empresa.com"/>
             </div>
 
             <div class="flex flex-col gap-2">
                 <label class="text-[#111418] dark:text-white text-base font-medium leading-normal">Teléfono</label>
-                <input class="w-full rounded-lg border border-gray-300 dark:border-[#3b4754] bg-white dark:bg-[#1c2127] text-[#111418] dark:text-white h-14 px-4 text-base font-normal placeholder:text-[#9dabb9] focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-colors" type="tel" name="telefono" value="<?= isset($cliente) ? $cliente['telefono'] : '' ?>" placeholder="+1 234 567 890"/>
+                <input class="w-full rounded-lg border border-gray-300 dark:border-[#3b4754] bg-white dark:bg-[#1c2127] text-[#111418] dark:text-white h-14 px-4 text-base font-normal placeholder:text-[#9dabb9] focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-colors" type="tel" name="telefono" value="<?= isset($cliente) ? esc($cliente['telefono']) : '' ?>" placeholder="+1 234 567 890"/>
             </div>
 
             <div class="flex flex-col gap-2">
                 <label class="text-[#111418] dark:text-white text-base font-medium leading-normal">Dirección</label>
-                <textarea class="w-full rounded-lg border border-gray-300 dark:border-[#3b4754] bg-white dark:bg-[#1c2127] text-[#111418] dark:text-white min-h-[100px] p-4 text-base font-normal placeholder:text-[#9dabb9] focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-colors resize-none" name="direccion" placeholder="Dirección completa..."><?= isset($cliente) ? $cliente['direccion'] : '' ?></textarea>
+                <textarea class="w-full rounded-lg border border-gray-300 dark:border-[#3b4754] bg-white dark:bg-[#1c2127] text-[#111418] dark:text-white min-h-[100px] p-4 text-base font-normal placeholder:text-[#9dabb9] focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-colors resize-none" name="direccion" placeholder="Dirección completa..."><?= isset($cliente) ? esc($cliente['direccion']) : '' ?></textarea>
             </div>
 
             <?php if (!isset($cliente)): ?>
@@ -35,7 +35,7 @@
                         <option disabled="" selected="" value="">Seleccionar Escenario</option>
                         <?php if (isset($escenarios)): ?>
                             <?php foreach ($escenarios as $escenario): ?>
-                                <option value="<?= $escenario['id'] ?>"><?= $escenario['nombre'] ?></option>
+                                <option value="<?= $escenario['id'] ?>"><?= esc($escenario['nombre']) ?></option>
                             <?php endforeach; ?>
                         <?php endif; ?>
                     </select>

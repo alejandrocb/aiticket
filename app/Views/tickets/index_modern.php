@@ -155,7 +155,7 @@
                         <div class="relative">
                             <!-- Placeholder inicial del cliente -->
                             <div class="flex items-center justify-center bg-primary text-white rounded-full h-10 w-10 ring-2 ring-white dark:ring-[#283039] font-bold text-lg">
-                                <?= strtoupper(substr($ticket['cliente_nombre'], 0, 1)) ?>
+                                <?= esc(mb_strtoupper(mb_substr($ticket['cliente_nombre'], 0, 1))) ?>
                             </div>
                         </div>
                         <div>
@@ -238,7 +238,7 @@
                         <div class="flex items-center gap-2 bg-background-light dark:bg-background-dark/50 pr-3 pl-1 py-1 rounded-full border border-slate-100 dark:border-slate-800">
                             <div class="h-6 w-6 rounded-full bg-primary/10 text-primary flex items-center justify-center text-[10px] font-bold border border-primary/20 relative overflow-hidden shadow-sm">
                                 <!-- Fallback Initials -->
-                                <span><?= $ticket['responsable_nombre'] ? strtoupper(substr($ticket['responsable_nombre'], 0, 2)) : 'NA' ?></span>
+                                <span><?= $ticket['responsable_nombre'] ? esc(mb_strtoupper(mb_substr($ticket['responsable_nombre'], 0, 2))) : 'NA' ?></span>
                                 
                                 <!-- Overlay Image -->
                                 <?php if ($ticket['responsable_imagen']): ?>

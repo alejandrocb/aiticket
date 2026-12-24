@@ -4,14 +4,14 @@
     <?php if (session()->getFlashdata('success')): ?>
         <div class="mx-4 mt-4 p-4 rounded-xl bg-green-500/10 border border-green-500/20 text-green-600 flex items-center gap-3">
             <span class="material-symbols-outlined">check_circle</span>
-            <p class="text-sm font-medium"><?= session()->getFlashdata('success') ?></p>
+            <p class="text-sm font-medium"><?= esc(session()->getFlashdata('success')) ?></p>
         </div>
     <?php endif; ?>
 
     <?php if (session()->getFlashdata('error')): ?>
         <div class="mx-4 mt-4 p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-red-600 flex items-center gap-3">
             <span class="material-symbols-outlined">error</span>
-            <p class="text-sm font-medium"><?= session()->getFlashdata('error') ?></p>
+            <p class="text-sm font-medium"><?= esc(session()->getFlashdata('error')) ?></p>
         </div>
     <?php endif; ?>
 
@@ -23,7 +23,7 @@
         <div class="relative group cursor-pointer" onclick="document.getElementById('avatar-input').click()">
             <div class="rounded-full h-28 w-28 ring-4 ring-background-light dark:ring-surface-border shadow-lg bg-primary/10 text-primary flex items-center justify-center font-bold text-4xl relative overflow-hidden">
                 <!-- Initials Fallback -->
-                <span><?= strtoupper(substr($usuario['nombre'], 0, 2)) ?></span>
+                <span><?= esc(mb_strtoupper(mb_substr($usuario['nombre'], 0, 2))) ?></span>
                 
                 <!-- Image Overlay -->
                 <?php if ($usuario['imagen']): ?>
@@ -41,7 +41,7 @@
         </div>
 
         <div class="flex flex-col items-center justify-center">
-            <p class="text-[22px] font-bold leading-tight tracking-tight dark:text-white"><?= $usuario['nombre'] ?></p>
+            <p class="text-[22px] font-bold leading-tight tracking-tight dark:text-white"><?= esc($usuario['nombre']) ?></p>
             <p class="text-text-secondary text-sm font-medium mt-1">
                 <?php 
                     $roles = [1 => 'Administrador', 2 => 'Soporte', 3 => 'Cliente'];
@@ -57,14 +57,14 @@
             <div class="flex flex-col">
                 <label class="text-sm font-medium leading-normal mb-1.5 ml-1 dark:text-white">Nombre Completo</label>
                 <div class="relative">
-                    <input name="nombre" class="w-full rounded-lg text-gray-900 dark:text-white focus:outline-0 focus:ring-2 focus:ring-primary border border-gray-200 dark:border-surface-border bg-white dark:bg-surface-dark h-12 px-4 text-base font-normal shadow-sm" value="<?= $usuario['nombre'] ?>" required/>
+                    <input name="nombre" class="w-full rounded-lg text-gray-900 dark:text-white focus:outline-0 focus:ring-2 focus:ring-primary border border-gray-200 dark:border-surface-border bg-white dark:bg-surface-dark h-12 px-4 text-base font-normal shadow-sm" value="<?= esc($usuario['nombre']) ?>" required/>
                     <span class="material-symbols-outlined absolute right-4 top-3 text-text-secondary pointer-events-none">person</span>
                 </div>
             </div>
             <div class="flex flex-col">
                 <label class="text-sm font-medium leading-normal mb-1.5 ml-1 dark:text-white">Correo Electrónico</label>
                 <div class="relative">
-                    <input name="email" class="w-full rounded-lg text-gray-900 dark:text-white focus:outline-0 focus:ring-2 focus:ring-primary border border-gray-200 dark:border-surface-border bg-white dark:bg-surface-dark h-12 px-4 text-base font-normal shadow-sm" type="email" value="<?= $usuario['email'] ?>" required/>
+                    <input name="email" class="w-full rounded-lg text-gray-900 dark:text-white focus:outline-0 focus:ring-2 focus:ring-primary border border-gray-200 dark:border-surface-border bg-white dark:bg-surface-dark h-12 px-4 text-base font-normal shadow-sm" type="email" value="<?= esc($usuario['email']) ?>" required/>
                     <span class="material-symbols-outlined absolute right-4 top-3 text-text-secondary pointer-events-none">mail</span>
                 </div>
             </div>
@@ -118,7 +118,7 @@
                                     <div class="flex items-center justify-center w-8 h-8 rounded-full bg-primary/10 text-primary">
                                         <span class="material-symbols-outlined text-[20px]">account_tree</span>
                                     </div>
-                                    <span class="text-sm font-medium dark:text-white"><?= $esc['nombre'] ?></span>
+                                    <span class="text-sm font-medium dark:text-white"><?= esc($esc['nombre']) ?></span>
                                 </div>
                                 <div class="relative inline-flex items-center cursor-pointer">
                                     <input type="checkbox" name="escenarios[]" value="<?= $esc['id'] ?>" class="sr-only peer" <?= $esc['activo'] == 1 ? 'checked' : '' ?>>

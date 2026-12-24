@@ -19,9 +19,9 @@
 
 <script>
     document.addEventListener('DOMContentLoaded', function () {
-        var ticketsLastMonthTop5 = <?= json_encode($ticketsLastMonthTop5); ?>;
-        var ticketsLast10Days = <?= json_encode($ticketsLast10Days); ?>;
-        var movimientosLast10Days = <?= json_encode($movimientosLast10Days); ?>;
+        var ticketsLastMonthTop5 = <?= json_encode($ticketsLastMonthTop5, JSON_HEX_TAG); ?>;
+        var ticketsLast10Days = <?= json_encode($ticketsLast10Days, JSON_HEX_TAG); ?>;
+        var movimientosLast10Days = <?= json_encode($movimientosLast10Days, JSON_HEX_TAG); ?>;
 
         var ctxLastMonthTop5 = document.getElementById('ticketsLastMonthTop5Chart').getContext('2d');
         var ctxLast10Days = document.getElementById('ticketsLast10DaysChart').getContext('2d');

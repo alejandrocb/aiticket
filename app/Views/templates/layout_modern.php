@@ -12,7 +12,7 @@
     </script>
     <meta charset="utf-8"/>
     <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-    <title><?= $title ?? 'Panel de Tickets'; ?></title>
+    <title><?= esc($title ?? 'Panel de Tickets') ?></title>
     
     <!-- PWA Meta Tags -->
     <link rel="manifest" href="<?= base_url('manifest.json') ?>">
@@ -96,7 +96,7 @@
         <div class="sticky top-0 z-20 bg-background-light dark:bg-background-dark/95 backdrop-blur-md border-b border-[#e5e7eb] dark:border-[#283039]">
             <div class="flex items-center p-4 pb-2 justify-between">
                 <div class="flex items-center flex-1 md:hidden"><?= marca('h-8 w-auto', 'text-[#111418] dark:text-white text-2xl font-bold leading-tight tracking-[-0.015em]') ?></div>
-                <h2 class="text-[#111418] dark:text-white text-2xl font-bold leading-tight tracking-[-0.015em] flex-1 hidden md:block"><?= $title ?? 'Dashboard'; ?></h2>
+                <h2 class="text-[#111418] dark:text-white text-2xl font-bold leading-tight tracking-[-0.015em] flex-1 hidden md:block"><?= esc($title ?? 'Dashboard') ?></h2>
                 <div class="flex items-center justify-end gap-3">
                     <a href="<?= base_url('tickets/crear') ?>" class="flex items-center justify-center rounded-lg h-10 w-10 bg-primary text-white shadow-lg shadow-primary/30 hover:bg-primary/90 transition-colors">
                         <span class="material-symbols-outlined">add</span>
@@ -105,12 +105,12 @@
                     <!-- User Profile Area -->
                     <div class="flex items-center gap-3 ml-1 pl-3 border-l border-slate-200 dark:border-slate-800">
                         <div class="hidden md:flex flex-col items-end">
-                            <span class="text-sm font-semibold text-slate-900 dark:text-white leading-none mb-1"><?= session()->get('nombre') ?></span>
+                            <span class="text-sm font-semibold text-slate-900 dark:text-white leading-none mb-1"><?= esc(session()->get('nombre')) ?></span>
                             <span class="text-[10px] text-slate-500 dark:text-slate-400 font-medium uppercase tracking-wider">Mi Perfil</span>
                         </div>
                         <a href="<?= base_url('profile') ?>" class="relative group h-10 w-10 rounded-full border-2 border-white dark:border-slate-800 shadow-sm group-hover:border-primary transition-all overflow-hidden flex items-center justify-center bg-primary/10 text-primary">
                             <!-- Initials (Underlay) -->
-                            <span class="font-bold text-sm"><?= strtoupper(substr(session()->get('nombre') ?? '', 0, 2)) ?></span>
+                            <span class="font-bold text-sm"><?= esc(mb_strtoupper(mb_substr(session()->get('nombre') ?? '', 0, 2))) ?></span>
                             
                             <!-- Image (Overlay) -->
                             <?php if (session()->get('imagen')): ?>
@@ -220,6 +220,11 @@
             }
         });
 
+        // Los avisos llevan texto escrito por usuarios o por la API: nunca como HTML.
+        function escapar(texto) {
+            return String(texto ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+        }
+
         // Fetch Notifications
         function loadNotifications() {
             fetch('/notifications/list')
@@ -239,14 +244,14 @@
                     } else {
                         data.notifications.forEach(notif => {
                             const isReadClass = notif.is_read == 1 ? 'opacity-60' : 'bg-blue-50/50 dark:bg-blue-900/10';
-                            const link = notif.link ? `href="${notif.link}"` : '#';
+                            const link = notif.link ? `href="${escapar(notif.link)}"` : '#';
                             
                             // Avatar logic
                             let avatarHtml = '';
                             if (notif.icon) {
-                                avatarHtml = `<div class="h-8 w-8 rounded-full bg-slate-100 dark:bg-slate-800 bg-cover bg-center shrink-0 border border-slate-200 dark:border-slate-700" style="background-image: url('<?= base_url() ?>${notif.icon}')"></div>`;
+                                avatarHtml = `<div class="h-8 w-8 rounded-full bg-slate-100 dark:bg-slate-800 bg-cover bg-center shrink-0 border border-slate-200 dark:border-slate-700" style="background-image: url('<?= base_url() ?>${encodeURI(notif.icon).replace(/['()]/g, escape)}')"></div>`;
                             } else {
-                                avatarHtml = `<div class="h-8 w-8 rounded-full bg-primary/10 text-primary flex items-center justify-center text-xs font-bold shrink-0 border border-primary/20">${notif.title.substring(0,1)}</div>`;
+                                avatarHtml = `<div class="h-8 w-8 rounded-full bg-primary/10 text-primary flex items-center justify-center text-xs font-bold shrink-0 border border-primary/20">${escapar(notif.title.substring(0,1))}</div>`;
                             }
 
                             const html = `
@@ -254,9 +259,9 @@
                                     <div class="flex gap-3">
                                         ${avatarHtml}
                                         <div class="flex-1 min-w-0">
-                                            <p class="text-sm font-medium text-slate-900 dark:text-white leading-tight mb-1 truncate">${notif.title}</p>
-                                            <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 leading-tight">${notif.message}</p>
-                                            <span class="text-[10px] text-slate-400 mt-1 block">${notif.created_at}</span>
+                                            <p class="text-sm font-medium text-slate-900 dark:text-white leading-tight mb-1 truncate">${escapar(notif.title)}</p>
+                                            <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 leading-tight">${escapar(notif.message)}</p>
+                                            <span class="text-[10px] text-slate-400 mt-1 block">${escapar(notif.created_at)}</span>
                                         </div>
                                         <div class="mt-1 h-2 w-2 rounded-full ${notif.is_read == 0 ? 'bg-primary' : 'bg-transparent'} shrink-0"></div>
                                     </div>

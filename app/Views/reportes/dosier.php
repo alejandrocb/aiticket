@@ -496,7 +496,7 @@ $cabeceraSeccion = static function (string $titulo) use ($nombreDispositivo): vo
                                         <?php foreach ($adjuntosTicket as $item): ?>
                                             <li class="flex items-center gap-2">
                                                 <span class="material-symbols-outlined text-[16px] text-text-secondary print:hidden"><?= $esImagen($item) ? 'image' : 'description' ?></span>
-                                                <a href="<?= base_url('upload/tickets/' . $item['filename']) ?>" target="_blank" class="text-primary hover:underline print:text-black"><?= esc(basename($item['filename'])) ?></a>
+                                                <a href="<?= esc(base_url('upload/tickets/' . $item['filename'])) ?>" target="_blank" class="text-primary hover:underline print:text-black"><?= esc(basename($item['filename'])) ?></a>
                                             </li>
                                         <?php endforeach; ?>
                                     </ul>
@@ -534,7 +534,7 @@ $cabeceraSeccion = static function (string $titulo) use ($nombreDispositivo): vo
                                                             <?php foreach ($adjuntosMov as $item): ?>
                                                                 <li class="flex items-center gap-2">
                                                                     <span class="material-symbols-outlined text-[14px] text-text-secondary print:hidden"><?= $esImagen($item) ? 'image' : 'description' ?></span>
-                                                                    <a href="<?= base_url('upload/tickets/' . $item['filename']) ?>" target="_blank" class="text-primary hover:underline print:text-black"><?= esc(basename($item['filename'])) ?></a>
+                                                                    <a href="<?= esc(base_url('upload/tickets/' . $item['filename'])) ?>" target="_blank" class="text-primary hover:underline print:text-black"><?= esc(basename($item['filename'])) ?></a>
                                                                 </li>
                                                             <?php endforeach; ?>
                                                         </ul>

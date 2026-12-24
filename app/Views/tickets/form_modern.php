@@ -37,7 +37,7 @@
                     <select class="w-full appearance-none rounded-lg border border-gray-300 dark:border-[#3b4754] bg-white dark:bg-[#1c2127] text-[#111418] dark:text-white h-14 px-4 pr-10 text-base font-normal focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-colors" name="cliente_id" required>
                         <option disabled="" selected="" value="">Seleccionar <?= etiqueta('cliente') ?></option>
                         <?php foreach ($clientes as $cliente): ?>
-                            <option value="<?= $cliente['id'] ?>" data-responsable="<?= esc($cliente['responsable_defecto_id'] ?? '') ?>" <?= ($valor('cliente_id') == $cliente['id']) ? 'selected' : '' ?>><?= $cliente['nombre'] ?></option>
+                            <option value="<?= $cliente['id'] ?>" data-responsable="<?= esc($cliente['responsable_defecto_id'] ?? '') ?>" <?= ($valor('cliente_id') == $cliente['id']) ? 'selected' : '' ?>><?= esc($cliente['nombre']) ?></option>
                         <?php endforeach; ?>
                     </select>
                     <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-[#9dabb9]">
@@ -53,7 +53,7 @@
                         <option value="">Asignar a...</option>
                         <?php foreach ($usuarios as $usuario): ?>
                              <?php if ($usuario['tipo_usuario_id'] != 3): // Todos menos los usuarios de tipo cliente ?>
-                                <option value="<?= $usuario['id'] ?>" <?= ($valor('responsable_id') == $usuario['id']) ? 'selected' : '' ?>><?= $usuario['nombre'] ?></option>
+                                <option value="<?= $usuario['id'] ?>" <?= ($valor('responsable_id') == $usuario['id']) ? 'selected' : '' ?>><?= esc($usuario['nombre']) ?></option>
                              <?php endif; ?>
                         <?php endforeach; ?>
                     </select>
@@ -69,7 +69,7 @@
                     <select class="w-full appearance-none rounded-lg border border-gray-300 dark:border-[#3b4754] bg-white dark:bg-[#1c2127] text-[#111418] dark:text-white h-14 px-4 pr-10 text-base font-normal focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-colors" name="tipo_ticket_id" required>
                         <option disabled="" selected="" value="">Seleccione tipo</option>
                          <?php foreach ($tipos as $tipo): ?>
-                            <option value="<?= $tipo['id'] ?>" data-cliente="<?= esc($tipo['cliente_id'] ?? '') ?>" <?= ($valor('tipo_ticket_id') == $tipo['id']) ? 'selected' : '' ?>><?= $tipo['nombre'] ?></option>
+                            <option value="<?= $tipo['id'] ?>" data-cliente="<?= esc($tipo['cliente_id'] ?? '') ?>" <?= ($valor('tipo_ticket_id') == $tipo['id']) ? 'selected' : '' ?>><?= esc($tipo['nombre']) ?></option>
                         <?php endforeach; ?>
                     </select>
                     <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-[#9dabb9]">
@@ -86,7 +86,7 @@
                 <div class="relative">
                     <select class="w-full appearance-none rounded-lg border border-gray-300 dark:border-[#3b4754] bg-white dark:bg-[#1c2127] text-[#111418] dark:text-white h-14 px-4 pr-10 text-base font-normal focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-colors" name="prioridad_ticket_id" required>
                         <?php foreach ($prioridades as $prioridad): ?>
-                            <option value="<?= $prioridad['id'] ?>" <?= (($valor('prioridad_ticket_id') ?: 2) == $prioridad['id']) ? 'selected' : '' ?>><?= $prioridad['nombre'] ?></option>
+                            <option value="<?= $prioridad['id'] ?>" <?= (($valor('prioridad_ticket_id') ?: 2) == $prioridad['id']) ? 'selected' : '' ?>><?= esc($prioridad['nombre']) ?></option>
                         <?php endforeach; ?>
                     </select>
                     <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-[#9dabb9]">
@@ -100,7 +100,7 @@
                  <div class="relative">
                     <select class="w-full appearance-none rounded-lg border border-gray-300 dark:border-[#3b4754] bg-white dark:bg-[#1c2127] text-[#111418] dark:text-white h-14 px-4 pr-10 text-base font-normal focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-colors" name="estado_ticket_id" required>
                         <?php foreach ($estados as $estado): ?>
-                            <option value="<?= $estado['id'] ?>" <?= ($valor('estado_ticket_id') == $estado['id']) ? 'selected' : '' ?>><?= $estado['nombre'] ?></option>
+                            <option value="<?= $estado['id'] ?>" <?= ($valor('estado_ticket_id') == $estado['id']) ? 'selected' : '' ?>><?= esc($estado['nombre']) ?></option>
                         <?php endforeach; ?>
                     </select>
                     <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-[#9dabb9]">

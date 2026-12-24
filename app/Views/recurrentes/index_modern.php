@@ -16,8 +16,8 @@
                                 <span class="material-symbols-outlined">repeat</span>
                             </div>
                             <div>
-                                <h3 class="font-bold text-gray-900 dark:text-white leading-tight line-clamp-1"><?= $ticket['descripcion'] ?></h3>
-                                <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5"><?= $ticket['cliente_nombre'] ?></p>
+                                <h3 class="font-bold text-gray-900 dark:text-white leading-tight line-clamp-1"><?= esc($ticket['descripcion']) ?></h3>
+                                <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5"><?= esc($ticket['cliente_nombre']) ?></p>
                             </div>
                         </div>
                         <div class="flex gap-2">
@@ -33,15 +33,15 @@
                                 <?= ucfirst($ticket['frecuencia']) ?>
                              </div>
                              <?php if ($ticket['frecuencia'] == 'mensual'): ?>
-                                <span class="text-xs text-gray-500">Día <?= $ticket['dia_mes'] ?></span>
+                                <span class="text-xs text-gray-500">Día <?= esc($ticket['dia_mes']) ?></span>
                              <?php elseif ($ticket['frecuencia'] == 'semanal'): ?>
-                                <span class="text-xs text-gray-500"><?= $ticket['dia_semana'] ?></span>
+                                <span class="text-xs text-gray-500"><?= esc($ticket['dia_semana']) ?></span>
                              <?php endif; ?>
                         </div>
                          <div class="flex items-center gap-2">
                             <div class="w-6 h-6 rounded-full bg-gray-200 dark:bg-gray-700 overflow-hidden" title="Responsable">
                                  <!-- Responsable Avatar if available, else initial -->
-                                 <div class="w-full h-full flex items-center justify-center text-[10px] font-bold"><?= substr($ticket['responsable_nombre'], 0, 1) ?></div>
+                                 <div class="w-full h-full flex items-center justify-center text-[10px] font-bold"><?= esc(mb_substr($ticket['responsable_nombre'], 0, 1)) ?></div>
                             </div>
                         </div>
                     </div>

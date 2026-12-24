@@ -67,12 +67,12 @@
 (function () {
     'use strict';
 
-    var grupos = <?= json_encode(array_map(static fn($f) => $f['grupo'], $porGrupo)) ?>;
-    var totales = <?= json_encode(array_map(static fn($f) => (int) $f['total'], $porGrupo)) ?>;
-    var abiertas = <?= json_encode(array_map(static fn($f) => (int) $f['abiertas'], $porGrupo)) ?>;
-    var cerradas = <?= json_encode(array_map(static fn($f) => (int) $f['cerradas'], $porGrupo)) ?>;
-    var momentos = <?= json_encode(array_map(static fn($f) => $f['momento'], $evolucion['filas'])) ?>;
-    var conteos = <?= json_encode(array_map(static fn($f) => (int) $f['total'], $evolucion['filas'])) ?>;
+    var grupos = <?= json_encode(array_map(static fn($f) => $f['grupo'], $porGrupo), JSON_HEX_TAG) ?>;
+    var totales = <?= json_encode(array_map(static fn($f) => (int) $f['total'], $porGrupo), JSON_HEX_TAG) ?>;
+    var abiertas = <?= json_encode(array_map(static fn($f) => (int) $f['abiertas'], $porGrupo), JSON_HEX_TAG) ?>;
+    var cerradas = <?= json_encode(array_map(static fn($f) => (int) $f['cerradas'], $porGrupo), JSON_HEX_TAG) ?>;
+    var momentos = <?= json_encode(array_map(static fn($f) => $f['momento'], $evolucion['filas']), JSON_HEX_TAG) ?>;
+    var conteos = <?= json_encode(array_map(static fn($f) => (int) $f['total'], $evolucion['filas']), JSON_HEX_TAG) ?>;
 
     var AZUL = '#137fec';
     var VERDE = '#16a34a';

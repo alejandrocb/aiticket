@@ -1,6 +1,6 @@
 <nav class="sb-topnav navbar navbar-expand navbar-dark bg-dark">
     <a class="navbar-brand ps-3" href="<?php echo base_url(); ?>">
-        <?= $title ?? 'Ticket Management' ?>
+        <?= esc($title ?? 'Ticket Management') ?>
     </a>
     <button class="btn btn-link btn-sm order-1 order-lg-0 me-4 me-lg-0" id="sidebarToggle"><i class="fas fa-bars"></i></button>
     
@@ -27,6 +27,11 @@
 
     <script>
         document.addEventListener("DOMContentLoaded", function() {
+            // Texto escrito por usuarios o por la API: nunca como HTML.
+            function escapar(texto) {
+                return String(texto ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+            }
+
             function loadNotifications() {
                 fetch('<?= base_url('/notifications/list') ?>')
                     .then(response => response.json())
@@ -50,10 +55,10 @@
                                 item.innerHTML = `
                                     <a class="dropdown-item" href="<?= base_url('/notifications/markRead/') ?>/${notif.id}">
                                         <div class="d-flex w-100 justify-content-between">
-                                            <strong class="mb-1 text-truncate" style="max-width: 150px;">${notif.title}</strong>
+                                            <strong class="mb-1 text-truncate" style="max-width: 150px;">${escapar(notif.title)}</strong>
                                             <small class="text-muted" style="font-size: 0.7em;">${new Date(notif.created_at).toLocaleDateString()}</small>
                                         </div>
-                                        <p class="mb-1 text-truncate" style="max-width: 250px; font-size: 0.85em;">${notif.message}</p>
+                                        <p class="mb-1 text-truncate" style="max-width: 250px; font-size: 0.85em;">${escapar(notif.message)}</p>
                                     </a>
                                 `;
                                 list.appendChild(item);

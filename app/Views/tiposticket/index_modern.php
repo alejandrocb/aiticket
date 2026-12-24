@@ -2,7 +2,7 @@
 <div class="flex-1 overflow-y-auto no-scrollbar bg-background-light dark:bg-background-dark pb-24">
     <div class="sticky top-0 z-30 bg-background-light/95 dark:bg-background-dark/95 backdrop-blur-sm border-b border-gray-200 dark:border-gray-800">
         <div class="px-4 py-3 flex justify-between items-center">
-            <h1 class="text-xl font-bold text-gray-900 dark:text-white"><?= $title ?></h1>
+            <h1 class="text-xl font-bold text-gray-900 dark:text-white"><?= esc($title) ?></h1>
             <a href="<?= base_url($resource_name.'/new') ?>" class="bg-primary hover:bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-2">
                 <span class="material-symbols-outlined text-[20px]">add</span>
                 Nuevo

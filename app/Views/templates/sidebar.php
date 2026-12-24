@@ -26,7 +26,7 @@
                         <div class="form-check">
                             <input class="form-check-input" type="checkbox" value="<?= $escenario['id']; ?>" id="escenario_<?= $escenario['id']; ?>" name="escenarios[]" <?= $escenario['activo'] ? 'checked' : ''; ?>>
                             <label class="form-check-label" for="escenario_<?= $escenario['id']; ?>">
-                                <?= $escenario['nombre']; ?>
+                                <?= esc($escenario['nombre']) ?>
                             </label>
                         </div>
                     <?php endforeach; ?>
@@ -35,7 +35,7 @@
         </div>
         <div class="sb-sidenav-footer">
             <div class="small">Logged in as:</div>
-            <?= session()->get('nombre'); ?>
+            <?= esc(session()->get('nombre')) ?>
         </div>
     </nav>
 </div>

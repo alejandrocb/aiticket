@@ -10,10 +10,10 @@
             <div class="flex items-center gap-2 mb-1">
                  <span class="text-sm font-bold text-text-secondary uppercase">Ticket #<?= $ticket['id'] ?></span>
             </div>
-            <h1 class="text-slate-900 dark:text-white text-2xl font-bold leading-tight tracking-[-0.015em]"><?= $ticket['descripcion'] ?></h1> <!-- Assuming Description is title for now, or add a proper Title field -->
+            <h1 class="text-slate-900 dark:text-white text-2xl font-bold leading-tight tracking-[-0.015em]"><?= esc($ticket['descripcion']) ?></h1> <!-- Assuming Description is title for now, or add a proper Title field -->
             <div class="flex items-center gap-2 text-slate-500 dark:text-slate-400 text-sm">
                 <span class="material-symbols-outlined text-[18px]">schedule</span>
-                <span>Creado el <?= $ticket['fecha_creacion'] ?><?= $ordenado_por_nombre ? ' · Ordenado por ' . esc($ordenado_por_nombre) : '' ?><?= ! empty($ticket['origen']) ? ' · Entró por ' . ($ticket['origen'] === 'api' ? 'API' : 'web') : '' ?></span>
+                <span>Creado el <?= esc($ticket['fecha_creacion']) ?><?= $ordenado_por_nombre ? ' · Ordenado por ' . esc($ordenado_por_nombre) : '' ?><?= ! empty($ticket['origen']) ? ' · Entró por ' . ($ticket['origen'] === 'api' ? 'API' : 'web') : '' ?></span>
             </div>
         </div>
 
@@ -39,15 +39,15 @@
         <div class="flex gap-2 flex-wrap">
             <div class="flex h-7 items-center justify-center gap-x-1.5 rounded-full bg-blue-100 dark:bg-blue-900/30 pl-2 pr-3 border border-blue-200 dark:border-blue-800">
                 <span class="material-symbols-outlined text-blue-600 dark:text-blue-400 text-[16px]">radio_button_checked</span>
-                <p class="text-blue-700 dark:text-blue-300 text-xs font-semibold"><?= $estado_nombre ?></p>
+                <p class="text-blue-700 dark:text-blue-300 text-xs font-semibold"><?= esc($estado_nombre) ?></p>
             </div>
             <div class="flex h-7 items-center justify-center gap-x-1.5 rounded-full bg-red-100 dark:bg-red-900/30 pl-2 pr-3 border border-red-200 dark:border-red-800">
                 <span class="material-symbols-outlined text-red-600 dark:text-red-400 text-[16px]">priority_high</span>
-                <p class="text-red-700 dark:text-red-300 text-xs font-semibold"><?= $prioridad_ticket_nombre ?></p>
+                <p class="text-red-700 dark:text-red-300 text-xs font-semibold"><?= esc($prioridad_ticket_nombre) ?></p>
             </div>
             <div class="flex h-7 items-center justify-center gap-x-1.5 rounded-full bg-slate-200 dark:bg-slate-800 pl-2 pr-3 border border-slate-300 dark:border-slate-700">
                 <span class="material-symbols-outlined text-slate-600 dark:text-slate-400 text-[16px]">dns</span>
-                <p class="text-slate-700 dark:text-slate-300 text-xs font-semibold"><?= $tipo_ticket_nombre ?></p>
+                <p class="text-slate-700 dark:text-slate-300 text-xs font-semibold"><?= esc($tipo_ticket_nombre) ?></p>
             </div>
         </div>
     </div>
@@ -57,11 +57,11 @@
         <div class="bg-surface-light dark:bg-surface-dark rounded-xl p-3 shadow-sm border border-slate-200 dark:border-slate-800/60 flex items-center justify-between">
             <div class="flex items-center gap-3">
                 <div class="bg-primary/10 text-primary flex items-center justify-center rounded-full h-10 w-10 ring-2 ring-slate-100 dark:ring-slate-700 font-bold text-sm">
-                    <?= strtoupper(substr($cliente_nombre, 0, 2)) ?>
+                    <?= esc(mb_strtoupper(mb_substr($cliente_nombre, 0, 2))) ?>
                 </div>
                 <div>
                     <p class="text-slate-500 dark:text-slate-400 text-[10px] uppercase font-semibold tracking-wider mb-0.5"><?= etiqueta('cliente') ?></p>
-                    <p class="text-slate-900 dark:text-white text-sm font-bold"><?= $cliente_nombre ?></p>
+                    <p class="text-slate-900 dark:text-white text-sm font-bold"><?= esc($cliente_nombre) ?></p>
                 </div>
             </div>
         </div>
@@ -72,14 +72,14 @@
                 <div class="flex items-center gap-2">
                     <div class="h-6 w-6 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold text-[10px] ring-1 ring-slate-200 dark:ring-slate-700 relative overflow-hidden">
                          <!-- Initials Fallback -->
-                         <span><?= $responsable_nombre ? strtoupper(substr($responsable_nombre, 0, 2)) : 'NA' ?></span>
+                         <span><?= $responsable_nombre ? esc(mb_strtoupper(mb_substr($responsable_nombre, 0, 2))) : 'NA' ?></span>
                          
                          <!-- Image Overlay -->
                          <?php if ($responsable_imagen): ?>
                             <div class="absolute inset-0 bg-center bg-no-repeat bg-cover" style='background-image: url("<?= base_url($responsable_imagen) ?>");'></div>
                          <?php endif; ?>
                     </div>
-                    <p class="text-slate-900 dark:text-white text-xs font-bold truncate"><?= $responsable_nombre ?: 'Sin Asignar' ?></p>
+                    <p class="text-slate-900 dark:text-white text-xs font-bold truncate"><?= esc($responsable_nombre ?: 'Sin Asignar') ?></p>
                 </div>
             </div>
             <!-- Additional info can go here -->
@@ -91,7 +91,7 @@
         <h3 class="text-slate-900 dark:text-white text-base font-bold mb-3">Descripción</h3>
         <div class="bg-surface-light dark:bg-surface-dark rounded-xl p-4 shadow-sm border border-slate-200 dark:border-slate-800/60">
             <p class="text-slate-600 dark:text-slate-300 text-sm leading-relaxed">
-                <?= nl2br($ticket['descripcion']) ?>
+                <?= nl2br(esc($ticket['descripcion'])) ?>
             </p>
 
             <?php if (!empty($ticket['media'])): ?>
@@ -108,14 +108,14 @@
                                         ? base_url('upload/tickets/thumbnails/' . $baseName) 
                                         : base_url('upload/tickets/' . $dirName . '/thumbnails/' . $baseName);
                                 ?>
-                                <a href="<?= $filePath ?>" target="_blank" class="block group relative">
-                                    <img src="<?= $thumbPath ?>" onerror="this.onerror=null;this.src='<?= $filePath ?>'" alt="Adjunto" class="h-20 w-20 object-cover rounded-lg border border-slate-200 dark:border-slate-700 shadow-sm transition-transform group-hover:scale-105">
+                                <a href="<?= esc($filePath) ?>" target="_blank" class="block group relative">
+                                    <img src="<?= esc($thumbPath) ?>" onerror="this.onerror=null;this.src=this.parentNode.href" alt="Adjunto" class="h-20 w-20 object-cover rounded-lg border border-slate-200 dark:border-slate-700 shadow-sm transition-transform group-hover:scale-105">
                                     <div class="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 rounded-lg flex items-center justify-center transition-opacity text-white">
                                         <span class="material-symbols-outlined text-[18px]">zoom_in</span>
                                     </div>
                                 </a>
                             <?php else: ?>
-                                <a href="<?= base_url('upload/tickets/' . $item['filename']) ?>" target="_blank" class="flex flex-col items-center justify-center h-20 w-20 bg-slate-100 dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-500 hover:text-primary transition-colors">
+                                <a href="<?= esc(base_url('upload/tickets/' . $item['filename'])) ?>" target="_blank" class="flex flex-col items-center justify-center h-20 w-20 bg-slate-100 dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-500 hover:text-primary transition-colors">
                                     <span class="material-symbols-outlined text-[30px]"><?= ($item['type'] ?? '') === 'audio' ? 'music_note' : 'videocam' ?></span>
                                     <span class="text-[10px] uppercase font-bold"><?= ($item['type'] ?? '') === 'audio' ? 'Audio' : 'Vídeo' ?></span>
                                 </a>
@@ -146,7 +146,7 @@
                     <div class="relative flex gap-4 pb-8 group">
                          <div class="z-10 flex-shrink-0 size-8 mt-1 rounded-full bg-primary/10 text-primary flex items-center justify-center ring-4 ring-background-light dark:ring-background-dark font-bold text-xs border border-primary/20 relative overflow-hidden">
                             <!-- Initials Fallback -->
-                            <span><?= strtoupper(substr($movimiento['usuario_nombre'], 0, 2)) ?></span>
+                            <span><?= esc(mb_strtoupper(mb_substr($movimiento['usuario_nombre'], 0, 2))) ?></span>
                             
                             <!-- Image Overlay -->
                             <?php if ($movimiento['usuario_imagen']): ?>
@@ -155,11 +155,11 @@
                          </div>
                         <div class="flex-1">
                             <div class="flex items-baseline justify-between mb-1">
-                                <p class="text-slate-900 dark:text-white text-sm font-semibold"><?= $movimiento['usuario_nombre'] ?></p>
-                                <span class="text-slate-400 text-xs"><?= $movimiento['fecha_movimiento'] ?><?= ($movimiento['origen'] ?? '') === 'api' ? ' · API' : '' ?></span>
+                                <p class="text-slate-900 dark:text-white text-sm font-semibold"><?= esc($movimiento['usuario_nombre']) ?></p>
+                                <span class="text-slate-400 text-xs"><?= esc($movimiento['fecha_movimiento']) ?><?= ($movimiento['origen'] ?? '') === 'api' ? ' · API' : '' ?></span>
                             </div>
                             <div class="bg-surface-light dark:bg-surface-dark p-3 rounded-lg rounded-tl-none border border-slate-200 dark:border-slate-800/60 shadow-sm">
-                                <p class="text-slate-600 dark:text-slate-300 text-sm"><?= $movimiento['descripcion'] ?></p>
+                                <p class="text-slate-600 dark:text-slate-300 text-sm"><?= esc($movimiento['descripcion']) ?></p>
                                 
                                 <?php if (!empty($movimiento['media'])): ?>
                                     <?php $media = json_decode($movimiento['media'], true); ?>
@@ -175,14 +175,14 @@
                                                             ? base_url('upload/tickets/thumbnails/' . $baseName) 
                                                             : base_url('upload/tickets/' . $dirName . '/thumbnails/' . $baseName);
                                                     ?>
-                                                    <a href="<?= $filePath ?>" target="_blank" class="block group relative">
-                                                        <img src="<?= $thumbPath ?>" onerror="this.onerror=null;this.src='<?= $filePath ?>'" alt="Adjunto" class="h-16 w-16 object-cover rounded border border-slate-200 dark:border-slate-700 shadow-xs transition-transform group-hover:scale-105">
+                                                    <a href="<?= esc($filePath) ?>" target="_blank" class="block group relative">
+                                                        <img src="<?= esc($thumbPath) ?>" onerror="this.onerror=null;this.src=this.parentNode.href" alt="Adjunto" class="h-16 w-16 object-cover rounded border border-slate-200 dark:border-slate-700 shadow-xs transition-transform group-hover:scale-105">
                                                         <div class="absolute inset-0 bg-black/10 opacity-0 group-hover:opacity-100 rounded flex items-center justify-center transition-opacity text-white">
                                                             <span class="material-symbols-outlined text-[16px]">visibility</span>
                                                         </div>
                                                     </a>
                                                 <?php else: ?>
-                                                    <a href="<?= base_url('upload/tickets/' . $item['filename']) ?>" target="_blank" class="flex flex-col items-center justify-center h-16 w-16 bg-slate-50 dark:bg-slate-900 rounded border border-slate-200 dark:border-slate-700 text-slate-400 hover:text-primary transition-colors">
+                                                    <a href="<?= esc(base_url('upload/tickets/' . $item['filename'])) ?>" target="_blank" class="flex flex-col items-center justify-center h-16 w-16 bg-slate-50 dark:bg-slate-900 rounded border border-slate-200 dark:border-slate-700 text-slate-400 hover:text-primary transition-colors">
                                                         <span class="material-symbols-outlined text-[24px]"><?= ($item['type'] ?? '') === 'audio' ? 'music_note' : 'movie' ?></span>
                                                         <span class="text-[8px] uppercase font-bold tracking-tighter"><?= ($item['type'] ?? '') === 'audio' ? 'Audio' : 'Vídeo' ?></span>
                                                     </a>
@@ -216,7 +216,7 @@
                         <select name="estado_ticket_id" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#1c2127] text-slate-900 dark:text-white p-2.5 text-sm focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none appearance-none cursor-pointer">
                             <?php foreach ($estados as $est): ?>
                                 <option value="<?= $est['id'] ?>" <?= $est['id'] == $ticket['estado_ticket_id'] ? 'selected' : '' ?>>
-                                    <?= $est['nombre'] ?>
+                                    <?= esc($est['nombre']) ?>
                                 </option>
                             <?php endforeach; ?>
                         </select>
@@ -234,7 +234,7 @@
                             <option value="">Sin Asignar</option>
                             <?php foreach ($responsables as $resp): ?>
                                 <option value="<?= $resp['id'] ?>" <?= $resp['id'] == $ticket['responsable_id'] ? 'selected' : '' ?>>
-                                    <?= $resp['nombre'] ?>
+                                    <?= esc($resp['nombre']) ?>
                                 </option>
                             <?php endforeach; ?>
                         </select>
