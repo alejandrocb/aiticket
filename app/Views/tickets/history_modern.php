@@ -69,7 +69,7 @@
                                 <div class="absolute inset-0 bg-cover bg-center" style="background-image: url('<?= base_url($movimiento['usuario_imagen']) ?>')"></div>
                             <?php endif; ?>
                         </div>
-                        <p class="text-sm text-gray-500 dark:text-gray-400">Por <span class="text-gray-700 dark:text-gray-300 font-medium"><?= $movimiento['usuario_nombre'] ?></span></p>
+                        <p class="text-sm text-gray-500 dark:text-gray-400">Por <span class="text-gray-700 dark:text-gray-300 font-medium"><?= $movimiento['usuario_nombre'] ?></span><?= ($movimiento['origen'] ?? '') === 'api' ? ' · API' : '' ?></p>
                     </div>
                 </div>
             </div>

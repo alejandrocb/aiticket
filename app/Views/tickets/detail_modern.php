@@ -13,7 +13,7 @@
             <h1 class="text-slate-900 dark:text-white text-2xl font-bold leading-tight tracking-[-0.015em]"><?= $ticket['descripcion'] ?></h1> <!-- Assuming Description is title for now, or add a proper Title field -->
             <div class="flex items-center gap-2 text-slate-500 dark:text-slate-400 text-sm">
                 <span class="material-symbols-outlined text-[18px]">schedule</span>
-                <span>Creado el <?= $ticket['fecha_creacion'] ?><?= $ordenado_por_nombre ? ' · Ordenado por ' . esc($ordenado_por_nombre) : '' ?></span>
+                <span>Creado el <?= $ticket['fecha_creacion'] ?><?= $ordenado_por_nombre ? ' · Ordenado por ' . esc($ordenado_por_nombre) : '' ?><?= ! empty($ticket['origen']) ? ' · Entró por ' . ($ticket['origen'] === 'api' ? 'API' : 'web') : '' ?></span>
             </div>
         </div>
 
@@ -156,7 +156,7 @@
                         <div class="flex-1">
                             <div class="flex items-baseline justify-between mb-1">
                                 <p class="text-slate-900 dark:text-white text-sm font-semibold"><?= $movimiento['usuario_nombre'] ?></p>
-                                <span class="text-slate-400 text-xs"><?= $movimiento['fecha_movimiento'] ?></span>
+                                <span class="text-slate-400 text-xs"><?= $movimiento['fecha_movimiento'] ?><?= ($movimiento['origen'] ?? '') === 'api' ? ' · API' : '' ?></span>
                             </div>
                             <div class="bg-surface-light dark:bg-surface-dark p-3 rounded-lg rounded-tl-none border border-slate-200 dark:border-slate-800/60 shadow-sm">
                                 <p class="text-slate-600 dark:text-slate-300 text-sm"><?= $movimiento['descripcion'] ?></p>

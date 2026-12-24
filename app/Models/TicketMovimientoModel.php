@@ -11,7 +11,7 @@ class TicketMovimientoModel extends Model
     protected $useAutoIncrement = true;
     protected $returnType     = 'array';
     protected $useSoftDeletes = false;
-    protected $allowedFields = ['ticket_id', 'tipo_ticket_id', 'descripcion', 'fecha_movimiento', 'usuario_id', 'imagen', 'media', 'tipo_movimiento', 'auto'];
+    protected $allowedFields = ['ticket_id', 'tipo_ticket_id', 'descripcion', 'fecha_movimiento', 'usuario_id', 'imagen', 'media', 'tipo_movimiento', 'auto', 'origen'];
     protected $useTimestamps = false;
     protected $createdField  = 'fecha_movimiento';
     protected $updatedField  = '';

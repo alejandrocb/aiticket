@@ -323,6 +323,7 @@ class Api extends Controller
         if (!isset($data['estado_ticket_id'])) {
             $data['estado_ticket_id'] = 1; // Default: Abierto/Nuevo (check DB for real IDs)
         }
+        $data['origen'] = 'api';
 
         if ($model->insert($data)) {
             return $this->response->setJSON(['status' => 'success', 'id' => $model->getInsertID()]);
@@ -361,7 +362,8 @@ class Api extends Controller
         
         // Solo un entero: con una lista, el modelo actualizaría varios tickets.
         $id = self::id($data['id']);
-        unset($data['id']); // Remove ID from update data
+        // Quién lo ordenó y por dónde entró no cambian después de crearlo.
+        unset($data['id'], $data['ordenado_por_id'], $data['origen']);
         
         $model = new TicketModel();
         
@@ -412,6 +414,7 @@ class Api extends Controller
         if (!isset($data['fecha_movimiento'])) {
             $data['fecha_movimiento'] = date('Y-m-d H:i:s');
         }
+        $data['origen'] = 'api';
 
         if ($model->insert($data)) {
             return $this->response->setJSON(['status' => 'success', 'id' => $model->getInsertID()]);
@@ -493,6 +496,7 @@ class Api extends Controller
                 'fecha_movimiento' => date('Y-m-d H:i:s'),
                 'usuario_id'       => $usuarioId,
                 'media'            => json_encode($guardados),
+                'origen'           => 'api',
             ]);
         } catch (\Throwable $e) {
             log_message('error', 'API addMedia: ' . $e->getMessage());

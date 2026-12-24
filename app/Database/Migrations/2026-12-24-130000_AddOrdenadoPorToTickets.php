@@ -7,9 +7,9 @@ use CodeIgniter\Database\Migration;
 /**
  * Persona que ordenó crear el ticket a través de la API.
  *
- * No es `usuario_id`, que es el usuario de la clave (la integración), ni
- * `responsable_id`, que es a quien se le asigna. Queda a NULL en los tickets
- * creados desde la web: ahí quien lo crea y quien lo ordena son el mismo.
+ * No es `usuario_id`, que por la API es el usuario de la clave (la
+ * integración), ni `responsable_id`, que es a quien se le asigna. En la web
+ * coincide con quien lo crea. En los tickets anteriores queda a NULL.
  */
 class AddOrdenadoPorToTickets extends Migration
 {

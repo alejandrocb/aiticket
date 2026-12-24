@@ -146,6 +146,8 @@ Tickets de tus escenarios, del más nuevo al más antiguo, con `cliente_nombre` 
 
 Junto a `data` llega `next_before_id`. Para recorrerlos todos, repite la petición con `?before_id={next_before_id}` hasta que valga `null`. No admite otros filtros.
 
+Cada ticket trae `ordenado_por_id` (quién lo pidió) y `origen`: `web`, `api` o `null` si es anterior a este dato. El servidor pone `origen` solo; no se puede enviar. Los movimientos también lo llevan.
+
 ### GET /tickets/detail/{id}
 
 El ticket completo y su lista `movimientos`, del más reciente al más antiguo. Sirve para cualquier ticket, por antiguo que sea.

@@ -236,6 +236,8 @@ class Tickets extends Controller
             'estado_ticket_id'    => $this->request->getPost('estado_ticket_id'),
             'descripcion'         => $this->request->getPost('descripcion'),
             'usuario_id'          => session()->get('id'), // Creador del ticket
+            'ordenado_por_id'     => session()->get('id'), // En la web lo ordena quien lo crea
+            'origen'              => 'web',
             'escenario_id'        => $cliente['escenario'] // Heredar escenario del cliente
         ];
 
